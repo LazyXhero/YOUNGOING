@@ -56,6 +56,7 @@ input[readonly]{background:#101012;color:var(--mut)}
 .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .filters .chip{padding:4px 11px}
 .chip.sm{padding:2px 10px}
+.mrow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:6px}.mrow .btn{white-space:nowrap}
 .dh{margin:18px 2px 8px;font-weight:700;color:var(--pri)}
 .card{background:var(--card);border-radius:6px;padding:10px 13px;margin-bottom:8px;border:1px solid var(--line)}
 .card-h{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
@@ -391,8 +392,8 @@ diet:{sheet:'飲食飲水',label:'飲食作息',i:'diet',unique:1,fields:[
  {g:'睡眠'},{k:'睡覺時間',t:'time'},{k:'起床時間',t:'time'},{k:'睡眠時數',u:'小時',auto:1},{k:'睡眠品質',t:'sel',o:['','很好','普通','差']},
  {g:'運動與螢幕'},{k:'運動項目',t:'area'},{k:'運動分鐘',u:'分鐘'},{k:'步數',u:'步'},{k:'螢幕時間',u:'小時',step:'0.5'},
  {k:'備註',t:'area'}]},
-meds:{sheet:'用藥紀錄',label:'用藥紀錄',i:'meds',hasPart:1,again:1,fields:[
- {k:'時間',t:'time'},{k:'部位',t:'part'},{k:'藥品',t:'text',full:1},{k:'劑量',t:'text'},{k:'備註',t:'area'}]},
+meds:{sheet:'用藥紀錄',label:'用藥紀錄',i:'meds',again:1,fields:[
+ {t:'meds'},{k:'就診醫院',t:'text',full:1},{k:'醫生',t:'text'},{k:'用藥天數',u:'天'}]},
 visits:{sheet:'就診紀錄',label:'就診紀錄',i:'visits',hasPart:1,fields:[
  {k:'部位',t:'part'},{k:'醫院名稱',t:'text',full:1},{k:'診斷與醫囑',t:'area'},{k:'備註',t:'area'}]},
 symptoms:{sheet:'身體狀況',label:'身體狀況',i:'symptoms',hasPart:1,again:1,fields:[
@@ -419,7 +420,7 @@ const EN={
 '健檢日期':'Checkup Date','健檢醫院':'Hospital','方案費用':'Package Fee','異常項目':'Abnormal Items','備註':'Notes','姓名':'Name','日期':'Date','時間':'Time','性別':'Sex','生日':'Birthday',
 '身形':'Body','眼睛':'Eyes','生命徵象':'Vital Signs',
 '三餐':'Meals','早餐':'Breakfast','中餐':'Lunch','晚餐':'Dinner','其他飲食':'Other Intake','飲料':'Drinks','加工食品':'Processed Food','炸物':'Fried Food','宵夜':'Late-night Snack','蔬果份數':'Fruit & Veg Servings','飲水':'Water Intake','睡眠':'Sleep','睡覺時間':'Bedtime','起床時間':'Wake-up Time','睡眠時數':'Sleep Hours','睡眠品質':'Sleep Quality','運動與螢幕':'Exercise & Screen','運動項目':'Exercise','運動分鐘':'Exercise Minutes','步數':'Steps','螢幕時間':'Screen Time',
-'部位':'Body Part','藥品':'Medication','劑量':'Dose','醫院名稱':'Hospital','診斷與醫囑':'Diagnosis & Orders','其他說明':'Other Notes','症狀':'Symptoms'};
+'部位':'Body Part','藥品':'Medication','藥品名稱':'Medication','劑量':'Dose','就診醫院':'Hospital','醫生':'Doctor','用藥天數':'Duration','醫院名稱':'Hospital','診斷與醫囑':'Diagnosis & Orders','其他說明':'Other Notes','症狀':'Symptoms'};
 const L2=k=>esc(k)+(EN[k]?`<span class="en">${esc(EN[k])}</span>`:'');
 
 const CK_BASE=[
@@ -629,12 +630,13 @@ function cardHTML(key,r,tagged){
     const teeth=String(r['症狀']||'').split('、').map(parseSym).filter(x=>{const c=x[1].split('/');return c.length===4&&(c[1]==='乳牙'||c[1]==='恆牙')}).map(x=>{const c=x[1].split('/');return `<div class="note" style="margin:6px 0 0">${toothHint(c)}</div>${toothPanel(c,c[1],true)}`}).join('');
     body=`<div class="card-h" style="margin-bottom:0">${symTags(r['症狀'])}</div>${teeth}${r['其他說明']?`<div class="note">${esc(r['其他說明'])}</div>`:''}${r['備註']?`<div class="note">${esc(r['備註'])}</div>`:''}`;
   }else{
-    const titles={vitals:r['時間'],meds:[r['藥品'],r['劑量']].filter(Boolean).join('  '),visits:r['醫院名稱'],diet:''};
+    const titles={vitals:r['時間'],meds:(r['日期']?(medDays(r)>1?`${md(r['日期'])} – ${md(medEnd(r))} · ${medDays(r)} 天`:'1 天'):''),visits:r['醫院名稱'],diet:''};
     head=`<b>${esc(titles[key]||'')}</b>${who}${partTag(r)}`;
     const kv=[],blk=[];
     for(const f of s.fields){
       if(f.g||f.t==='part'||f.t==='chips'||f.k==='備註'||f.k==='時間')continue;
-      if(key==='meds'&&(f.k==='藥品'||f.k==='劑量'))continue;
+      if(key==='meds'&&f.k==='用藥天數')continue;
+      if(f.t==='meds'){medList(r).forEach(m=>blk.push(`<div class="blk"><i>${esc(m[0])}</i><div class="bt"><span class="tx">${esc(m[1])}</span></div></div>`));continue}
       if(key==='visits'&&f.k==='醫院名稱')continue;
       const v=r[f.k];if(v===undefined||v==='')continue;
       if(f.t==='text'||f.t==='area')blk.push(`<div class="blk"><i>${L2(f.k)}</i><div class="bt"><span class="tx">${esc(v)}</span></div></div>`);
@@ -645,6 +647,13 @@ function cardHTML(key,r,tagged){
   return `<div class="card"><div class="card-h">${tagged?typeTag(key):''}${head}</div>${body}<div class="acts"><button class="btn sec sm" data-act="edit" data-k="${key}" data-id="${r.id}">修改</button><button class="btn sec sm" data-act="copy" data-k="${key}" data-id="${r.id}">複製</button><button class="btn warn sm" data-act="del" data-k="${key}" data-id="${r.id}">刪除</button></div></div>`;
 }
 
+/* ============ 用藥:一筆登記可有多種藥、可連續多天 ============ */
+const medList=r=>{const n=String(r['藥品名稱']||r['藥品']||'').split('\n'),d=String(r['劑量']||'').split('\n');return n.map((x,i)=>[x.trim(),(d[i]||'').trim()]).filter(x=>x[0]||x[1])};
+const medDays=r=>Math.max(1,Math.min(366,Math.round(Number(r['用藥天數'])||1)));
+const medEnd=r=>addDaysFrom(r['日期'],medDays(r)-1);
+function addDaysFrom(d,n){const t=new Date(String(d)+'T00:00:00');t.setDate(t.getDate()+n);return t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate())}
+const medCovers=(r,t)=>r['日期']&&String(r['日期'])<=t&&t<=medEnd(r);
+function expandMeds(rows){const out=[],T=TODAY();rows.forEach(r=>{if(!r['日期'])return;for(let i=0;i<medDays(r);i++){const d=addDaysFrom(r['日期'],i);if(d>T)break;out.push({...r,'日期':d})}});return out}
 /* ============ 圖表 ============ */
 const PAL=['#d4b483','#4cc3ff','#ff6b81','#9be564','#b78cff','#ffb347','#5eead4'];
 const dayN=d=>Date.parse(d+'T00:00:00Z')/864e5;
@@ -755,7 +764,7 @@ function chartHTML(key,rows){
   if(key==='vitals')return vitalsChart(rows,f);
   if(key==='diet'){const C=(t,k,u,un)=>barPanel(key,t,rows,f,{val:r=>numOf(r[k]),grp:r=>r['姓名'],gcol:(n,i)=>PAL[i%PAL.length],unit:un,avg:1,stat:(a,d,g)=>g===1?`平均 ${nf(a/d)} ${u}/天(有記錄的 ${d} 天)`:`區間合計 ${nf(a)} ${u}`});
     return C('每日飲水 ml','飲水','ml',' ml')+C('每日睡眠時數','睡眠時數','小時',' 小時')+C('每日運動分鐘','運動分鐘','分鐘',' 分')}
-  if(key==='meds')return barPanel(key,'每日用藥次數',rows,f,{val:()=>1,grp:r=>bigsOf(r),gcol:n=>pcol(n),unit:' 次',alwaysLegend:1,top:r=>r['藥品']?[r['藥品']]:[],stat:t=>`區間共用藥 ${t} 次`});
+  if(key==='meds')return barPanel(key,'每日用藥種類數',expandMeds(rows),f,{val:r=>medList(r).length||1,grp:r=>r['姓名'],gcol:(n,i)=>PAL[i%PAL.length],unit:' 種',top:r=>medList(r).map(x=>x[0]).filter(Boolean),stat:t=>`區間內共 ${t} 種次(一種藥吃一天算一次)`});
   if(key==='symptoms')return barPanel(key,'每日症狀紀錄數',rows,f,{val:()=>1,grp:r=>bigsOf(r),gcol:n=>pcol(n),unit:' 筆',alwaysLegend:1,top:r=>String(r['症狀']||'').split('、').filter(Boolean).map(e=>parseSym(e)[0]),stat:(t,d)=>`區間共 ${t} 筆,${d} 天有症狀`});
   if(key==='visits')return barPanel(key,'每月就診次數('+(String(f.rg)==='all'?'全部':'近 '+Math.max(90,Number(f.rg||360))+' 天')+')',rows,f,{months:1,val:()=>1,grp:r=>bigsOf(r),gcol:n=>pcol(n),unit:' 次',alwaysLegend:1,top:r=>r['醫院名稱']?[r['醫院名稱']]:[],stat:t=>`${String(f.rg)==='all'?'全部期間':'近 '+Math.max(90,Number(f.rg||360))+' 天'}就診 ${t} 次`});
   return '';
@@ -798,6 +807,7 @@ function splitMulti(bigs,sub){
 }
 function splitSub(big,sub){const [g,r]=splitMulti(String(big||'').split('、').filter(Boolean),sub);return [g.join('、'),r]}
 const eyeParse=t=>{const m=String(t||'').trim().match(/^(?:右\s*([^\s左]*))?\s*(?:左\s*(\S*))?$/);return m&&(m[1]!==undefined||m[2]!==undefined)?[m[1]||'',m[2]||'']:null};
+const medRow=(n,d)=>`<div class="mrow"><input name="mname" placeholder="藥品名稱" value="${esc(n||'')}"><input name="mdose" placeholder="劑量 例:1顆 一天3次" value="${esc(d||'')}"><button type="button" class="btn warn sm" data-medx="1">移除</button></div>`;
 function openForm(key,row,mode='new'){
   if(key==='checkup')return openCheckup(row,mode);
   const s=SEC[key],b=row||{},dk=dkOf(s),fresh=mode==='new';
@@ -805,12 +815,16 @@ function openForm(key,row,mode='new'){
   const val=k=>fresh?'':(b[k]??'');
   const person=s.nameText?val('姓名'):(fresh?(cfg.person||persons()[0]):(b['姓名']||persons()[0]));
   let h='<form id="F" class="grid" autocomplete="off">';
-  if(dk)h+=`<div class="fld"><label>日期</label><input type="date" name="${dk}" value="${esc(mode==='edit'||mode==='again'?b[dk]:TODAY())}" required></div>`;
+  if(dk)h+=`<div class="fld"><label>${key==='meds'?'開始日期':'日期'}</label><input type="date" name="${dk}" value="${esc(mode==='edit'||mode==='again'?b[dk]:TODAY())}" required></div>`;
   h+=`<div class="fld"><label>姓名</label>${s.nameText?`<input name="姓名" value="${esc(person)}" required>`:personSel(person)}</div>`;
   for(const f of s.fields){
     if(f.g){h+=`<div class="gh full">${L2(f.g)}</div>`;continue}
     if(f.t==='part'){
       h+=`<div class="fld full"><label>症狀部位:大項、細項都可以複選</label><div class="chips" id="pp"></div><div class="chips" id="pd" style="margin-top:8px"></div><input type="hidden" name="症狀部位大項" value="${esc(val('症狀部位大項'))}"><input type="hidden" name="症狀部位細項" value="${esc(splitSub(val('症狀部位大項'),val('症狀部位細項'))[0])}"><div id="pxw" style="margin-top:8px"><div id="pxe" hidden><label style="display:block;color:var(--mut);margin-bottom:4px">眼睛度數 <small style="color:var(--pri)">選填,例如 右 0、左 50</small></label><div class="eyes"><div class="eyef"><b>右</b><input type="text" id="pxr" placeholder="0" value="${esc((eyeParse(splitSub(val('症狀部位大項'),val('症狀部位細項'))[1])||['',''])[0])}"></div><div class="eyef"><b>左</b><input type="text" id="pxl" placeholder="50" value="${esc((eyeParse(splitSub(val('症狀部位大項'),val('症狀部位細項'))[1])||['',''])[1])}"></div></div></div><div id="pxo"><label style="display:block;color:var(--mut);margin-bottom:4px">細項補充 <small style="color:var(--pri)">選填</small></label><input type="text" id="px" placeholder="補充說明,例如 左邊、位置" value="${esc(splitSub(val('症狀部位大項'),val('症狀部位細項'))[1])}"></div></div></div>`;continue}
+    if(f.t==='meds'){
+      const mn=val('藥品名稱')||val('藥品'),md_=String(val('劑量')).split('\n');
+      const L=String(mn).split('\n').map((x,i)=>[x,md_[i]||'']);if(!L.length||(L.length===1&&!L[0][0]&&!L[0][1]))L[0]=['',''];
+      h+=`<div class="fld full"><label>藥品名稱與劑量 <small>一天吃很多種,就一種一列</small></label><div id="medl">${L.map(m=>medRow(m[0],m[1])).join('')}</div><button type="button" class="btn sec sm" id="medAdd" style="margin-top:6px">＋ 新增一種藥</button></div>`;continue}
     if(f.t==='chips'){
       h+=`<div class="fld full"><label>症狀與程度(點選程度即勾選,再點一次取消)</label><div id="syms"></div></div>`;continue}
     let v=val(f.k);
@@ -826,6 +840,9 @@ function openForm(key,row,mode='new'){
   const foot=`<button class="btn sec" data-act="close">取消</button>${s.again&&mode!=='edit'?'<button class="btn sec" id="saveAgain">儲存並再新增一筆</button>':''}<button class="btn" id="saveBtn">儲存</button>`;
   openModal((mode==='edit'?'修改':mode==='copy'?'複製':'新增')+s.label,h,foot);
   const F=$('#F');
+  if(key==='meds'){const ml=$('#medl');
+    $('#medAdd').onclick=()=>{ml.insertAdjacentHTML('beforeend',medRow('',''));ml.lastElementChild.querySelector('input').focus()};
+    ml.onclick=e=>{if(e.target.closest('[data-medx]')){const r=e.target.closest('.mrow');if(ml.children.length>1)r.remove();else r.querySelectorAll('input').forEach(i=>i.value='')}}}
   /* --- 部位選擇(大項 → 細項)與症狀程度 --- */
   let sel={};
   String(val('症狀')).split('、').filter(Boolean).forEach(e=>{const [n,o]=parseSym(e);sel[n]=o});
@@ -901,6 +918,9 @@ function openForm(key,row,mode='new'){
     for(const f of s.fields){
       if(f.g)continue;
       if(f.t==='part'){o['症狀部位大項']=F.elements['症狀部位大項'].value;const ex=$('#pxe').hidden?($('#px').value||'').trim():[($('#pxr').value.trim()?'右'+$('#pxr').value.trim():''),($('#pxl').value.trim()?'左'+$('#pxl').value.trim():'')].filter(Boolean).join(' ');o['症狀部位細項']=(F.elements['症狀部位細項'].value+(ex?' '+ex:'')).trim();continue}
+      if(f.t==='meds'){const ms=[...F.querySelectorAll('.mrow')].map(r=>[r.querySelector('[name=mname]').value.trim().replace(/\n/g,' '),r.querySelector('[name=mdose]').value.trim().replace(/\n/g,' ')]).filter(x=>x[0]||x[1]);
+        if(!ms.length){toast('請至少填一種藥品名稱');return}
+        o['藥品名稱']=ms.map(x=>x[0]).join('\n');o['劑量']=ms.map(x=>x[1]).join('\n');if(b['藥品'])o['藥品']='';continue}
       if(f.t==='chips'){o['症狀']=Object.entries(sel).map(([k,v])=>v?`${k}(${v})`:k).join('、');continue}
       const v=F.elements[f.k].value;
       o[f.k]=(!f.t||f.t==='num')&&f.t!=='text'&&v!==''?Number(v):v;
@@ -1258,7 +1278,7 @@ function homeHTML(){
   const who=cfg.person;const t=TODAY();
   const rows=sh=>(DB[sh]||[]).filter(r=>!who||r['姓名']===who);
   const water=rows('飲食飲水').filter(r=>r['日期']===t).reduce((a,r)=>a+(Number(r['飲水'])||0),0);
-  const medsT=rows('用藥紀錄').filter(r=>r['日期']===t).length;
+  const medsT=rows('用藥紀錄').filter(r=>medCovers(r,t)).length;
   const symT=rows('身體狀況').filter(r=>r['日期']===t).length;
   const byDT=(a,b)=>((b['日期']||'')+(b['時間']||'')).localeCompare((a['日期']||'')+(a['時間']||''));
   const lv=rows('身體數值').sort(byDT)[0];
