@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0a0a0b">
 <title>養序</title>
 <style>
-:root{--bg:#0a0a0b;--card:#141416;--card2:#1a1a1d;--ink:#f1ede6;--mut:#8d8a84;--pri:#d4b483;--pri2:rgba(212,180,131,.12);--on:#14110c;--warn:#ff7a7a;--warn2:rgba(255,122,122,.12);--line:#27272b;--r:6px}
+:root{--bg:#0a0a0b;--card:#141416;--card2:#1a1a1d;--ink:#f1ede6;--mut:#8d8a84;--pri:#d4b483;--pri2:rgba(212,180,131,.12);--on:#14110c;--warn:#ff7a7a;--warn2:rgba(255,122,122,.12);--line:#27272b;--r:6px;--hlc:rgba(60,255,110,.36)}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;color-scheme:dark}
 body{margin:0;font:15px/1.55 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei","微軟正黑體",sans-serif;background:var(--bg);color:var(--ink);background-image:radial-gradient(900px 400px at 85% -10%,rgba(212,180,131,.08),transparent 60%)}
@@ -18,6 +18,7 @@ header h1 .t1{white-space:nowrap}
 header h1 .t2{font-weight:700}header h1 .t2 i{font-style:normal}
 header h1{font-weight:700;margin:0;flex:1;min-width:120px;color:var(--pri);display:flex;align-items:center;gap:8px}
 header select{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--ink);max-width:140px;width:auto}
+#theme{background:transparent;border:1px solid var(--line);color:var(--pri);border-radius:6px;padding:4px 9px;line-height:0}
 #sync{background:transparent;border-radius:6px;padding:5px 12px;border:1px solid var(--line);color:var(--mut)}
 nav{position:sticky;top:var(--hh,58px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:4px 8px}
 @media(min-width:760px){nav{grid-template-columns:repeat(8,1fr)}}
@@ -67,7 +68,7 @@ input[readonly]{background:#101012;color:var(--mut)}
 .tag.sv{background:transparent;border:1px solid;font-weight:700}
 .ckl,.kv,.blk{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .kv,.ckl .n>span,.ckl .v,.blk>i,.blk .tx{border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.kv:hover,.kv:active,.kv.hls,.ckl:hover .n>span,.ckl:hover .v,.ckl:active .n>span,.ckl:active .v,.ckl.hls .n>span,.ckl.hls .v,.blk:hover >i,.blk:hover .tx,.blk:active >i,.blk:active .tx,.blk.hls >i,.blk.hls .tx{background-image:linear-gradient(transparent 40%,rgba(60,255,110,.36) 40%,rgba(60,255,110,.36) 92%,transparent 92%)}
+.kv:hover,.kv:active,.kv.hls,.ckl:hover .n>span,.ckl:hover .v,.ckl:active .n>span,.ckl:active .v,.ckl.hls .n>span,.ckl.hls .v,.blk:hover >i,.blk:hover .tx,.blk:active >i,.blk:active .tx,.blk.hls >i,.blk.hls .tx{background-image:linear-gradient(transparent 40%,var(--hlc) 40%,var(--hlc) 92%,transparent 92%)}
 .kvs{display:flex;flex-wrap:wrap;gap:6px 16px}
 .en{color:inherit;font-weight:400;font-size:12px;margin-left:6px}
 .blks{margin-top:6px}
@@ -147,8 +148,8 @@ details.grp[open]>summary{border-bottom:1px solid var(--line);background:var(--p
 @media(max-width:759px){.tbl td:first-child,.tbl th:first-child{max-width:108px;min-width:88px;white-space:normal;padding:8px 6px 8px 10px;line-height:1.3;box-shadow:2px 0 0 var(--line)}.tbl td:first-child .ic{display:none}}
 .tbl td.bad{color:var(--warn);font-weight:700}
 .tbl td.ck{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tbl td.ck .hl{padding:0 3px;margin:0 -3px;border-radius:2px;background-image:linear-gradient(transparent 50%,rgba(60,255,110,0) 50%);transition:background-image .2s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.tbl td.ck:hover .hl,.tbl td.ck:active .hl,.tbl td.ck.sel .hl{background-image:linear-gradient(transparent 40%,rgba(60,255,110,.38) 40%,rgba(60,255,110,.38) 92%,transparent 92%)}
+.tbl td.ck .hl{padding:0 3px;margin:0 -3px;border-radius:2px;background-image:linear-gradient(transparent 50%,transparent 50%);transition:background-image .2s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.tbl td.ck:hover .hl,.tbl td.ck:active .hl,.tbl td.ck.sel .hl{background-image:linear-gradient(transparent 40%,var(--hlc) 40%,var(--hlc) 92%,transparent 92%)}
 .tbl td.ck small{font-size:11px}
 .tbl td.ck .hl{position:relative;z-index:0}
 .ch{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -172,12 +173,55 @@ h3{margin:20px 0 9px;font-weight:700;color:var(--pri)}
 .pr b{flex:1}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2e2e33;border-radius:6px}
 @media(max-width:520px){.items,.grid{grid-template-columns:1fr 1fr}}
+
+/* ===== 白天模式(柔和米白) ===== */
+html[data-theme=light]{--bg:#f5f1e8;--card:#fffdf8;--card2:#f0ebdf;--ink:#2d2a24;--mut:#7a7467;--pri:#9a6b1f;--pri2:rgba(154,107,31,.12);--on:#fffdf8;--warn:#d24545;--warn2:rgba(210,69,69,.1);--line:#e1dacb;--hlc:rgba(60,185,100,.34);color-scheme:light}
+html[data-theme=light] body{background-image:radial-gradient(900px 400px at 85% -10%,rgba(154,107,31,.07),transparent 60%)}
+html[data-theme=light] input::placeholder,html[data-theme=light] textarea::placeholder{color:#aaa396}
+html[data-theme=light] input[readonly]{background:#ece6d8}
+html[data-theme=light] .tag{background:#ece6d8}
+html[data-theme=light] .flag{color:#a9a392}
+html[data-theme=light] .tbl th,html[data-theme=light] .tbl th:first-child{background:#efe8d8}
+html[data-theme=light] .tbl tr.gr td{background:#f0ebdf}
+html[data-theme=light] ::-webkit-scrollbar-thumb{background:#d6cfbf}
+html[data-theme=light] .modal{background:rgba(45,40,30,.4)}
+html[data-theme=light] .ckl.bad .n,html[data-theme=light] .ckl.bad .v,html[data-theme=light] .tbl td.bad,html[data-theme=light] .ckl.tx.bad .v{color:#d24545}
+html[data-theme=light] .ckl.bad{background:rgba(210,69,69,.08)}
+html[data-theme=light] svg [stroke="#27272b"]{stroke:#e1dacb}
+html[data-theme=light] svg [fill="#8d8a84"]{fill:#7a7467}
+html[data-theme=light] svg [fill="#d9d5cc"]{fill:#3d382e}
+html[data-theme=light] nav button{opacity:.85}
+html[data-theme=light] nav button.on{opacity:1}
+/* ===== 電腦版版面 ===== */
+.home2{display:block}
+.split{display:block}
+@media(min-width:1000px){
+  .wrap{max-width:1240px;padding:18px 20px 90px}
+  header{padding-left:max(20px,calc((100vw - 1240px)/2 + 20px));padding-right:max(20px,calc((100vw - 1240px)/2 + 20px))}
+  nav{padding-left:max(12px,calc((100vw - 1240px)/2 + 12px));padding-right:max(12px,calc((100vw - 1240px)/2 + 12px));gap:6px;padding-top:6px;padding-bottom:6px}
+  nav button{flex-direction:row;justify-content:center;gap:8px;padding:10px 6px;font-size:15px}
+  nav button .ic{width:20px;height:20px}
+  .home2{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;align-items:start}
+  .home2 .side{position:sticky;top:132px}
+  .home2 .qa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home2 .qa{flex-direction:row;justify-content:flex-start;gap:10px;padding:12px 14px;font-size:14px}
+  .home2 .qa .ic{width:22px;height:22px}
+  .home2 .stat{flex-direction:column}
+  .home2 .stat div{display:flex;align-items:baseline;justify-content:space-between;text-align:left;padding:10px 14px}
+  .home2 .stat b{order:2;font-size:18px}
+  .home2 .feed h3{margin-top:0}
+  .split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+  .split #chartbox{position:sticky;top:132px;max-height:calc(100vh - 150px);overflow:auto}
+  .split #chartbox .card:last-child{margin-bottom:0}
+  .bar input[type=search]{max-width:420px}
+}
 </style>
 </head>
 <body>
 <header>
   <h1 id="logo"></h1>
   <select id="who" aria-label="切換人員"></select>
+  <button id="theme" data-act="theme" aria-label="切換白天 / 黑夜"></button>
   <button id="sync" data-act="sync"></button>
 </header>
 <nav id="nav"></nav>
@@ -210,6 +254,8 @@ leaf:'<path d="M5 19C5 9 10 5 20 5c0 9-4 14-12 14"/><path d="M5 19c3-5 6-8 10-10
 home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
 vitals:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
 diet:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>',
+moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
 meds:'<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/>',
 symptoms:'<path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
 visits:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
@@ -236,7 +282,7 @@ virus:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 
 const ICOL={vessel:'#ff8a5c',shield:'#7bd88f',gender:'#f78fb3',warn:'#ff6b6b',plan:'#e6c15a',leaf:'#d4b483',home:'#f4f1e8',vitals:'#ff6b81',diet:'#9be564',meds:'#4cc3ff',symptoms:'#ffb347',visits:'#5eead4',checkup:'#b78cff',settings:'#9aa3ad',
 brain:'#b78cff',eye:'#4cc3ff',ent:'#ffb347',lungs:'#5eead4',heart:'#ff6b81',stomach:'#ffd166',liver:'#d9955f',kidney:'#5b9dff',bone:'#d6c7a1',limb:'#9be564',skin:'#ff9e7a',body:'#e8e2d6',other:'#9aa0a6',drop:'#ff4d6d',flask:'#f4a259',female:'#ff8fb8',virus:'#c084fc'};
 const ic=(k,c,sz)=>`<svg class="ic" viewBox="0 0 24 24" style="color:${c||ICOL[k]||'currentColor'}${sz?`;width:${sz}px;height:${sz}px`:''}">${ICON[k]||''}</svg>`;
-$('#logo').innerHTML=ic('leaf','#d4b483',24)+'<span class="t1">養序</span><span class="t2"><i class="sp">| </i><span id="slogan"></span></span>';
+$('#logo').innerHTML=ic('leaf','var(--pri)',24)+'<span class="t1">養序</span><span class="t2"><i class="sp">| </i><span id="slogan"></span></span>';
 (()=>{const h=document.querySelector('header'),set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');set();if(window.ResizeObserver)new ResizeObserver(set).observe(h);window.addEventListener('resize',set)})();
 
 /* ============ 症狀選單(可自行增減:部位 → 細項 → 症狀;順序是從頭到腳,最後是全身、其他) ============ */
@@ -578,7 +624,7 @@ function toolbar(key){
   if(key==='checkup'&&UI.cmp)return h+'<div id="list"></div>';
   h+=`<div class="bar"><input type="search" id="q" placeholder="搜尋任何文字(姓名、藥名、醫院、症狀…)" value="${esc(f.q||'')}"><input type="date" id="df" value="${esc(f.from||'')}" title="起"><input type="date" id="dt" value="${esc(f.to||'')}" title="迄"></div>`;
   if(s.hasPart)h+='<div class="filters" id="pf"></div>';
-  h+='<div id="chartbox"></div><div id="list"></div>';
+  h+='<div class="split"><div id="chartbox"></div><div id="list"></div></div>';
   return h;
 }
 const sheetRows=sh=>sh==='就診紀錄'?[...(DB['就診紀錄']||[]),...(DB['用藥紀錄']||[])]:(DB[sh]||[]);   /* 醫藥 = 就診 + 舊的用藥紀錄 */
@@ -674,7 +720,7 @@ function panel(key,title,rg,body){
   const hc=(UI.f[key]||{}).hc;
   return `<div class="card"><div class="ch"><b>${title}</b><span class="chips">${hc?'':rg}<button class="chip sm" data-act="hc">${hc?'顯示圖表':'隱藏'}</button></span></div>${hc?'':body}</div>`;
 }
-const chartW=()=>Math.max(280,Math.min(880,((document.getElementById('main')||{}).clientWidth||360)-60));
+const chartW=()=>Math.max(280,Math.min(880,((document.getElementById('chartbox')||document.getElementById('main')||{}).clientWidth||360)-(document.getElementById('chartbox')?36:60)));
 function lineSVG(series){
   series=series.filter(s=>s.pts.length);
   if(!series.length)return nodata('這段期間還沒有資料');
@@ -1292,9 +1338,9 @@ function homeHTML(){
   const lv=rows('身體數值').sort(byDT)[0];
   const ls=rows('身體狀況').reverse().sort(byDT);
   const lc=rows('健檢紀錄').sort((a,b)=>(b['健檢日期']||'').localeCompare(a['健檢日期']||''))[0];
-  let h=`<div class="dh" style="margin-top:0">${t} ${wday(t)} · ${who?esc(who):'全部成員'}</div>`;
+  let h=`<div class="home2"><aside class="side"><div class="dh" style="margin-top:0">${t} ${wday(t)} · ${who?esc(who):'全部成員'}</div>`;
   h+='<div class="qa-grid">'+['vitals','diet','symptoms','visits','checkup'].map(k=>`<button class="qa" data-act="new" data-k="${k}" style="color:${ICOL[SEC[k].i]}">${ic(SEC[k].i)}${SEC[k].label}</button>`).join('')+'</div>';
-  h+=`<div class="stat"><div><b>${water}</b><small>今日飲水 ml</small></div><div><b>${medsT}</b><small>今日用藥</small></div><div><b>${symT}</b><small>今日症狀</small></div></div>`;
+  h+=`<div class="stat"><div><b>${water}</b><small>今日飲水 ml</small></div><div><b>${medsT}</b><small>今日用藥</small></div><div><b>${symT}</b><small>今日症狀</small></div></div></aside><section class="feed">`;
   const KEYS=['vitals','diet','symptoms','visits','checkup'];
   const hf=UI.hf||'',hn=UI.hn||60;
   const feed=[];
@@ -1308,7 +1354,7 @@ function homeHTML(){
   shown.slice(0,hn).forEach(x=>{if(x.d!==cur){cur=x.d;h+=`<div class="dh" style="margin-top:12px">${esc(cur)} ${wday(cur)}</div>`}h+=cardHTML(x.k,x.r,true)});
   if(shown.length>hn)h+=`<button class="btn sec" style="width:100%" data-act="hmore">顯示更多(還有 ${shown.length-hn} 筆)</button>`;
   if(!persons().length)h+='<div class="card">第一次使用?先到「設定」新增家人。</div>';
-  return h;
+  return h+'</section></div>';
 }
 
 /* ============ 設定 ============ */
@@ -1338,6 +1384,7 @@ document.addEventListener('click',async e=>{
   else if(a==='pl'){UI.plan.who=el.dataset.w;render()}
   else if(a==='pd'){UI.plan.days=+el.dataset.v;render()}
   else if(a==='cmp'){UI.cmp=!UI.cmp;render()}
+  else if(a==='theme'){THEME=THEME==='light'?'dark':'light';try{localStorage.setItem('hr_theme',THEME)}catch(e){}applyTheme();render()}
   else if(a==='sync'){if(!cfg.url){UI.tab='settings';render()}else{lastErr='';await flush();if(!Q.length&&!lastErr)toast('已同步')}}
   else if(a==='saveurl'){cfg.url=$('#cu').value.trim();cfg.token=($('#ct')?$('#ct').value.trim():cfg.token)||'';saveCfg();if(!cfg.url){render();return}if(await pull(true)){toast('連線成功');render()}else{toast('連線失敗:'+(lastErr||'請檢查網址'))}}
   else if(a==='pull')pull(false);
@@ -1364,6 +1411,19 @@ document.addEventListener('visibilitychange',autoPull);window.addEventListener('
 setInterval(autoPull,60000);
 
 document.addEventListener('click',e=>{const t=e.target.closest('.ckl,.kv,.blk');if(t&&!e.target.closest('button,a,input,select,textarea,label'))t.classList.toggle('hls')});
+/* ============ 白天 / 黑夜模式 ============ */
+let THEME='dark';try{THEME=localStorage.getItem('hr_theme')||'dark'}catch(e){}
+const ICOL_D=Object.assign({},ICOL),ICOL_L={};
+Object.keys(ICOL_D).forEach(k=>{const h=ICOL_D[k].replace('#','');ICOL_L[k]='#'+[0,2,4].map(i=>Math.round(parseInt(h.substr(i,2),16)*.66).toString(16).padStart(2,'0')).join('')});
+ICOL_L.home='#3b372f';ICOL_L.settings='#5f6773';
+function applyTheme(){
+  document.documentElement.dataset.theme=THEME;
+  Object.assign(ICOL,THEME==='light'?ICOL_L:ICOL_D);
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEME==='light'?'#f5f1e8':'#0a0a0b';
+  const b=$('#theme');if(b){b.innerHTML=ic(THEME==='light'?'moon':'sun','var(--pri)',18);b.title=THEME==='light'?'切換成黑夜模式':'切換成白天模式'}
+  const l=$('#logo');if(l)l.firstElementChild.style.color='var(--pri)';
+}
+applyTheme();
 setSlogan();
 setInterval(setSlogan,300000);document.addEventListener('visibilitychange',setSlogan);window.addEventListener('focus',setSlogan);
 render();
