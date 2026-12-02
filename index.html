@@ -196,6 +196,7 @@ html[data-theme=light] nav button.on{opacity:1}
 .home2{display:block}
 .split{display:block}
 .split.solo #chartbox{display:none}
+.seg{display:inline-flex;gap:6px;margin-left:6px;padding-left:12px;border-left:1px solid var(--line)}
 @media(min-width:1000px){
   .wrap{max-width:1600px;padding:18px 24px 90px}
   header{padding-left:max(20px,calc((100vw - 1600px)/2 + 20px));padding-right:max(20px,calc((100vw - 1600px)/2 + 20px))}
@@ -213,9 +214,7 @@ html[data-theme=light] nav button.on{opacity:1}
   .home2 .feed h3{margin-top:0}
   .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px;align-items:start}
   .split.solo{display:block}
-  .split.solo #list{column-count:2;column-gap:20px}
-  .split.solo #list>.dh{break-after:avoid;break-inside:avoid;margin-top:0;padding-top:12px}
-  .split.solo #list>.card{break-inside:avoid}
+  .split.solo #list{max-width:980px}
   .split #chartbox{position:sticky;top:132px;max-height:calc(100vh - 150px);overflow:auto}
   .split #chartbox .card:last-child{margin-bottom:0}
   .bar input[type=search]{max-width:420px}
@@ -546,7 +545,7 @@ const SCRIPT_URL='';
 let cfg=LS('hr_cfg',{url:'',token:'',person:''});
 if(SCRIPT_URL)cfg.url=SCRIPT_URL;
 let DB=LS('hr_db',{});let Q=LS('hr_q',[]);
-let UI={tab:'home',f:{},cmp:false};
+let UI={tab:'home',f:{},cmp:true};
 let lastErr='',flushing=false;
 Object.values(SEC).forEach(s=>{DB[s.sheet]=DB[s.sheet]||[]});
 applyOptions();
@@ -623,7 +622,7 @@ $('#who').onchange=e=>{cfg.person=e.target.value;saveCfg();render()};
 function toolbar(key){
   const f=UI.f[key]=UI.f[key]||{};const s=SEC[key];
   let h=`<div class="bar"><button class="btn" data-act="new" data-k="${key}">＋ 新增${s.label}</button>`;
-  if(key==='checkup')h+=`<button class="btn sec" data-act="cmp">${UI.cmp?'返回清單':'歷年比較'}</button>`;
+  if(key==='checkup')h+=`<span class="seg"><button class="chip ${UI.cmp?'on':''}" data-act="cmpv" data-v="1">歷年比較</button><button class="chip ${UI.cmp?'':'on'}" data-act="cmpv" data-v="0">單年清單</button></span>`;
   h+='</div>';
   if(persons().length)h+=`<div class="filters"><button class="chip ${!cfg.person?'on':''}" data-act="who" data-w="">全部成員</button>${persons().map(n=>`<button class="chip ${cfg.person===n?'on':''}" data-act="who" data-w="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
   if(key==='checkup'&&UI.cmp)return h+'<div id="list"></div>';
@@ -1389,7 +1388,7 @@ document.addEventListener('click',async e=>{
   else if(a==='hmore'){UI.hn=(UI.hn||60)+60;render()}
   else if(a==='pl'){UI.plan.who=el.dataset.w;render()}
   else if(a==='pd'){UI.plan.days=+el.dataset.v;render()}
-  else if(a==='cmp'){UI.cmp=!UI.cmp;render()}
+  else if(a==='cmpv'){UI.cmp=el.dataset.v==='1';render()}
   else if(a==='theme'){THEME=THEME==='light'?'dark':'light';try{localStorage.setItem('hr_theme',THEME)}catch(e){}applyTheme();render()}
   else if(a==='sync'){if(!cfg.url){UI.tab='settings';render()}else{lastErr='';await flush();if(!Q.length&&!lastErr)toast('已同步')}}
   else if(a==='saveurl'){cfg.url=$('#cu').value.trim();cfg.token=($('#ct')?$('#ct').value.trim():cfg.token)||'';saveCfg();if(!cfg.url){render();return}if(await pull(true)){toast('連線成功');render()}else{toast('連線失敗:'+(lastErr||'請檢查網址'))}}
