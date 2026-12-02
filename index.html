@@ -381,7 +381,6 @@ const symTags=s=>String(s||'').split('、').filter(Boolean).map(symTag).join('')
 const SEC={
 people:{sheet:'人員',label:'人員',nodate:true,nameText:true,fields:[{k:'性別',t:'sel',o:['','男','女'],req:1},{k:'生日',t:'date',req:1},{k:'備註',t:'area'}]},
 vitals:{sheet:'身體數值',label:'身體數值',i:'vitals',fields:[
- {k:'時間',t:'time'},
  {g:'身形'},{k:'身高',u:'cm'},{k:'體重',u:'kg'},{k:'BMI',auto:1},{k:'體脂率',u:'%'},{k:'胸圍',u:'cm'},{k:'腰圍',u:'cm'},{k:'臀圍',u:'cm'},
  {g:'眼睛'},{k:'右眼視力',step:'0.1'},{k:'左眼視力',step:'0.1'},
  {g:'生命徵象'},{k:'收縮壓',u:'mmHg'},{k:'舒張壓',u:'mmHg'},{k:'脈搏',u:'bpm'},{k:'體溫',u:'°C',step:'0.1'},
@@ -634,7 +633,7 @@ function cardHTML(key,r,tagged){
     const teeth=String(r['症狀']||'').split('、').map(parseSym).filter(x=>{const c=x[1].split('/');return c.length===4&&(c[1]==='乳牙'||c[1]==='恆牙')}).map(x=>{const c=x[1].split('/');return `<div class="note" style="margin:6px 0 0">${toothHint(c)}</div>${toothPanel(c,c[1],true)}`}).join('');
     body=`<div class="card-h" style="margin-bottom:0">${symTags(r['症狀'])}</div>${teeth}${r['其他說明']?`<div class="note">${esc(r['其他說明'])}</div>`:''}${r['備註']?`<div class="note">${esc(r['備註'])}</div>`:''}`;
   }else{
-    const titles={vitals:r['時間'],visits:r['醫院名稱'],diet:''};
+    const titles={visits:r['醫院名稱'],diet:''};
     head=`<b>${esc(titles[key]||'')}</b>${who}${partTag(r)}`;
     const kv=[],blk=[];
     for(const f of s.fields){
