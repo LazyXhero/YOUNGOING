@@ -195,6 +195,7 @@ html[data-theme=light] nav button.on{opacity:1}
 /* ===== 電腦版版面 ===== */
 .home2{display:block}
 .split{display:block}
+.split.solo #chartbox{display:none}
 @media(min-width:1000px){
   .wrap{max-width:1600px;padding:18px 24px 90px}
   header{padding-left:max(20px,calc((100vw - 1600px)/2 + 20px));padding-right:max(20px,calc((100vw - 1600px)/2 + 20px))}
@@ -211,6 +212,10 @@ html[data-theme=light] nav button.on{opacity:1}
   .home2 .stat b{order:2;font-size:18px}
   .home2 .feed h3{margin-top:0}
   .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px;align-items:start}
+  .split.solo{display:block}
+  .split.solo #list{column-count:2;column-gap:20px}
+  .split.solo #list>.dh{break-after:avoid;break-inside:avoid;margin-top:0;padding-top:12px}
+  .split.solo #list>.card{break-inside:avoid}
   .split #chartbox{position:sticky;top:132px;max-height:calc(100vh - 150px);overflow:auto}
   .split #chartbox .card:last-child{margin-bottom:0}
   .bar input[type=search]{max-width:420px}
@@ -646,7 +651,7 @@ function drawList(key){
     if(f.part)a=a.filter(r=>bigsOf(r).includes(f.part));
   }
   a.sort((x,y)=>((y[dk]||'')+(y['時間']||'')).localeCompare((x[dk]||'')+(x['時間']||'')));
-  const cb=$('#chartbox');if(cb)cb.innerHTML=chartHTML(key,a);
+  const cb=$('#chartbox');if(cb){cb.innerHTML=chartHTML(key,a);cb.parentElement.classList.toggle('solo',!cb.innerHTML.trim())}
   if(!a.length){L.innerHTML='<div class="empty">還沒有資料<br>按上方「＋ 新增」開始記錄</div>';return}
   let h='',last='';
   for(const r of a){
@@ -735,9 +740,9 @@ function lineSVG(series){
   for(let i=0;i<4;i++){const v=y0+(y1-y0)*i/3,y=sy(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#27272b"/><text x="${L-5}" y="${y+4}" text-anchor="end" fill="#8d8a84" font-size="${FS}">${nf(v)}</text>`}
   g+=`<text x="${L}" y="${H-6}" fill="#8d8a84" font-size="${FS}">${md(dateOf(x0))}</text><text x="${W-R}" y="${H-6}" text-anchor="end" fill="#8d8a84" font-size="${FS}">${md(dateOf(x1))}</text>`;
   series.forEach(s=>{
-    const gap=(W-L-R)/Math.max(s.pts.length-1,1),dr=Math.max(1.3,Math.min(3.8,gap*.3));   /* 點越多,圓點越小 */
+    const gap=(W-L-R)/Math.max(s.pts.length-1,1),dr=Math.max(.9,Math.min(3.4,gap*.2));   /* 點越多,圓點越小 */
     const pts=s.pts.map(p=>sx(p.x).toFixed(1)+','+sy(p.y).toFixed(1)).join(' ');
-    if(s.pts.length>1)g+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="${dr<2.4?1.6:2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(s.pts.length>1)g+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="${Math.max(1.1,Math.min(2.4,dr*.75)).toFixed(1)}" stroke-linejoin="round" stroke-linecap="round"/>`;
     let lastX=-1e9;const endX=sx(s.pts[s.pts.length-1].x);
     s.pts.forEach((p,pi)=>{const px=sx(p.x);if(pi<s.pts.length-1&&px-lastX>=30&&endX-px>=30){lastX=px;g+=`<text x="${px.toFixed(1)}" y="${(sy(p.y)-8).toFixed(1)}" text-anchor="middle" fill="${s.color}" font-size="10" opacity=".85">${nf(p.y)}</text>`}});
     s.pts.forEach(p=>{g+=`<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${dr.toFixed(1)}" fill="${s.color}"><title>${esc(s.name)} ${md(p.d)} : ${nf(p.y)}</title></circle>`});
