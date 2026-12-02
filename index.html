@@ -196,9 +196,9 @@ html[data-theme=light] nav button.on{opacity:1}
 .home2{display:block}
 .split{display:block}
 @media(min-width:1000px){
-  .wrap{max-width:1240px;padding:18px 20px 90px}
-  header{padding-left:max(20px,calc((100vw - 1240px)/2 + 20px));padding-right:max(20px,calc((100vw - 1240px)/2 + 20px))}
-  nav{padding-left:max(12px,calc((100vw - 1240px)/2 + 12px));padding-right:max(12px,calc((100vw - 1240px)/2 + 12px));gap:6px;padding-top:6px;padding-bottom:6px}
+  .wrap{max-width:1600px;padding:18px 24px 90px}
+  header{padding-left:max(20px,calc((100vw - 1600px)/2 + 20px));padding-right:max(20px,calc((100vw - 1600px)/2 + 20px))}
+  nav{padding-left:max(12px,calc((100vw - 1600px)/2 + 12px));padding-right:max(12px,calc((100vw - 1600px)/2 + 12px));gap:6px;padding-top:6px;padding-bottom:6px}
   nav button{flex-direction:row;justify-content:center;gap:8px;padding:10px 6px;font-size:15px}
   nav button .ic{width:20px;height:20px}
   .home2{display:grid;grid-template-columns:330px minmax(0,1fr);gap:24px;align-items:start}
@@ -210,7 +210,7 @@ html[data-theme=light] nav button.on{opacity:1}
   .home2 .stat div{display:flex;align-items:baseline;justify-content:space-between;text-align:left;padding:10px 14px}
   .home2 .stat b{order:2;font-size:18px}
   .home2 .feed h3{margin-top:0}
-  .split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+  .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px;align-items:start}
   .split #chartbox{position:sticky;top:132px;max-height:calc(100vh - 150px);overflow:auto}
   .split #chartbox .card:last-child{margin-bottom:0}
   .bar input[type=search]{max-width:420px}
@@ -720,7 +720,7 @@ function panel(key,title,rg,body){
   const hc=(UI.f[key]||{}).hc;
   return `<div class="card"><div class="ch"><b>${title}</b><span class="chips">${hc?'':rg}<button class="chip sm" data-act="hc">${hc?'顯示圖表':'隱藏'}</button></span></div>${hc?'':body}</div>`;
 }
-const chartW=()=>Math.max(280,Math.min(880,((document.getElementById('chartbox')||document.getElementById('main')||{}).clientWidth||360)-(document.getElementById('chartbox')?36:60)));
+const chartW=()=>Math.max(280,Math.min(1100,((document.getElementById('chartbox')||document.getElementById('main')||{}).clientWidth||360)-(document.getElementById('chartbox')?36:60)));
 function lineSVG(series){
   series=series.filter(s=>s.pts.length);
   if(!series.length)return nodata('這段期間還沒有資料');
@@ -729,24 +729,25 @@ function lineSVG(series){
   if(x1-x0<1){x0-=1;x1+=1}
   if(y1===y0){y0-=1;y1+=1}
   const pad=(y1-y0)*.15;y0-=pad;y1+=pad;
-  const W=chartW(),H=180,L=42,R=38,T=14,B=28,FS=12;
+  const W=chartW(),H=230,L=42,R=38,T=16,B=28,FS=12;
   const sx=x=>L+(x-x0)/(x1-x0)*(W-L-R),sy=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
   let g='';
   for(let i=0;i<4;i++){const v=y0+(y1-y0)*i/3,y=sy(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#27272b"/><text x="${L-5}" y="${y+4}" text-anchor="end" fill="#8d8a84" font-size="${FS}">${nf(v)}</text>`}
   g+=`<text x="${L}" y="${H-6}" fill="#8d8a84" font-size="${FS}">${md(dateOf(x0))}</text><text x="${W-R}" y="${H-6}" text-anchor="end" fill="#8d8a84" font-size="${FS}">${md(dateOf(x1))}</text>`;
   series.forEach(s=>{
+    const gap=(W-L-R)/Math.max(s.pts.length-1,1),dr=Math.max(1.3,Math.min(3.8,gap*.3));   /* 點越多,圓點越小 */
     const pts=s.pts.map(p=>sx(p.x).toFixed(1)+','+sy(p.y).toFixed(1)).join(' ');
-    if(s.pts.length>1)g+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(s.pts.length>1)g+=`<polyline points="${pts}" fill="none" stroke="${s.color}" stroke-width="${dr<2.4?1.6:2.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
     let lastX=-1e9;const endX=sx(s.pts[s.pts.length-1].x);
     s.pts.forEach((p,pi)=>{const px=sx(p.x);if(pi<s.pts.length-1&&px-lastX>=30&&endX-px>=30){lastX=px;g+=`<text x="${px.toFixed(1)}" y="${(sy(p.y)-8).toFixed(1)}" text-anchor="middle" fill="${s.color}" font-size="10" opacity=".85">${nf(p.y)}</text>`}});
-    s.pts.forEach(p=>{g+=`<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="3.6" fill="${s.color}" stroke="${s.color}" stroke-width="1"><title>${esc(s.name)} ${md(p.d)} : ${nf(p.y)}</title></circle>`});
+    s.pts.forEach(p=>{g+=`<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="${dr.toFixed(1)}" fill="${s.color}"><title>${esc(s.name)} ${md(p.d)} : ${nf(p.y)}</title></circle>`});
     const l=s.pts[s.pts.length-1];
     g+=`<text x="${(sx(l.x)+8).toFixed(1)}" y="${(sy(l.y)+4).toFixed(1)}" text-anchor="start" fill="${s.color}" font-size="${FS}" font-weight="700">${nf(l.y)}</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">${g}</svg>`;
 }
 function barSVG(cells,unit){
-  const W=chartW(),H=160,L=40,R=8,T=12,B=26,FS=12,n=cells.length;
+  const W=chartW(),H=200,L=40,R=8,T=14,B=26,FS=12,n=cells.length;
   const tot=c=>c.segs.reduce((a,s)=>a+s.v,0);
   let mx=Math.ceil(Math.max(1,...cells.map(tot)));
   const ticks=mx<=4?[...Array(mx+1).keys()]:[0,mx/2,mx];
