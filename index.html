@@ -20,7 +20,7 @@ header h1{font-weight:700;margin:0;flex:1;min-width:120px;color:var(--pri);displ
 header select{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--ink);max-width:140px;width:auto}
 #sync{background:transparent;border-radius:6px;padding:5px 12px;border:1px solid var(--line);color:var(--mut)}
 nav{position:sticky;top:var(--hh,58px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:4px 8px}
-@media(min-width:760px){nav{grid-template-columns:repeat(9,1fr)}}
+@media(min-width:760px){nav{grid-template-columns:repeat(8,1fr)}}
 nav button{border:0;background:none;border-radius:6px;padding:7px 2px;color:var(--mut);transition:background .2s;white-space:nowrap;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button{opacity:.7}
 nav button:hover{background:color-mix(in srgb,currentColor 8%,transparent)}
@@ -32,7 +32,7 @@ header h1 .ic{vertical-align:-5px;margin-right:8px}
 header h1 .t1,header h1 .t2{white-space:normal}
 header h1 .t2 .sp{display:inline}
 header h1 .t2{margin-left:6px}
-nav{top:0;grid-template-columns:repeat(9,minmax(0,1fr));gap:2px;padding:3px 3px}
+nav{top:0;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:3px 3px}
 nav button{padding:4px 0;font-size:12px;gap:1px}
 nav button .ic{width:20px;height:20px}
 }
@@ -205,7 +205,7 @@ warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5"/><circle cx="12" cy="18" r=".
 vessel:'<path d="M3 8c3-3 5 3 9 0s6 3 9 0"/><path d="M3 16c3-3 5 3 9 0s6 3 9 0"/>',
 shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
 gender:'<circle cx="9" cy="15" r="4"/><path d="M12 12l6-6M14 6h4v4"/><path d="M18 14v5M15.5 16.5h5"/>',
-plan:'<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6L12 16.7 6.7 19.6l1.1-6L3.4 9.4l6-.8z"/>',
+plan:'<path d="M3.5 6.2c0-1 .8-1.7 1.7-1.7H11v14.5H5.2c-1 0-1.7-.8-1.7-1.7z"/><path d="M20.5 6.2c0-1-.8-1.7-1.7-1.7H13v14.5h5.8c1 0 1.7-.8 1.7-1.7z"/>',
 leaf:'<path d="M5 19C5 9 10 5 20 5c0 9-4 14-12 14"/><path d="M5 19c3-5 6-8 10-10"/>',
 home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
 vitals:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
@@ -233,7 +233,7 @@ flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
 female:'<circle cx="12" cy="9" r="5"/><path d="M12 14v8M9 18h6"/>',
 virus:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'
 };
-const ICOL={vessel:'#ff8a5c',shield:'#7bd88f',gender:'#f78fb3',warn:'#ff6b6b',plan:'#e6c15a',leaf:'#d4b483',home:'#d4b483',vitals:'#ff6b81',diet:'#9be564',meds:'#4cc3ff',symptoms:'#ffb347',visits:'#5eead4',checkup:'#b78cff',settings:'#c9c9c9',
+const ICOL={vessel:'#ff8a5c',shield:'#7bd88f',gender:'#f78fb3',warn:'#ff6b6b',plan:'#e6c15a',leaf:'#d4b483',home:'#f4f1e8',vitals:'#ff6b81',diet:'#9be564',meds:'#4cc3ff',symptoms:'#ffb347',visits:'#5eead4',checkup:'#b78cff',settings:'#9aa3ad',
 brain:'#b78cff',eye:'#4cc3ff',ent:'#ffb347',lungs:'#5eead4',heart:'#ff6b81',stomach:'#ffd166',liver:'#d9955f',kidney:'#5b9dff',bone:'#d6c7a1',limb:'#9be564',skin:'#ff9e7a',body:'#e8e2d6',other:'#9aa0a6',drop:'#ff4d6d',flask:'#f4a259',female:'#ff8fb8',virus:'#c084fc'};
 const ic=(k,c,sz)=>`<svg class="ic" viewBox="0 0 24 24" style="color:${c||ICOL[k]||'currentColor'}${sz?`;width:${sz}px;height:${sz}px`:''}">${ICON[k]||''}</svg>`;
 $('#logo').innerHTML=ic('leaf','#d4b483',24)+'<span class="t1">養序</span><span class="t2"><i class="sp">| </i><span id="slogan"></span></span>';
