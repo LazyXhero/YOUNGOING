@@ -214,7 +214,7 @@ html[data-theme=light] nav button.on{opacity:1}
   .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px;align-items:start}
   .split.solo{display:block}
   .split.solo #list{max-width:980px;margin:0 auto}
-  .split #chartbox{position:sticky;top:132px;max-height:calc(100vh - 150px);overflow:auto}
+  .split #chartbox{position:sticky;top:calc(var(--tb3,150px) + 4px);max-height:calc(100vh - var(--tb3,150px) - 20px);overflow:auto}
   .split #chartbox .card:last-child{margin-bottom:0}
   .bar input[type=search]{max-width:420px}
 }
@@ -244,11 +244,19 @@ html[data-theme=light] .tb-d,html[data-theme=light] .tb-r{--cc:#b86a00;--c:#b86a
 html[data-theme=light] .tb-s{--c:#2f8a4a}html[data-theme=light] .tb-g{--c:#1f8a7a}
 html[data-theme=light] .tbg .chip.on{color:#fffdf8}
 #ddpc{position:relative}
-.tb .chip,.tb .btn,.tb .tbf{height:34px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;margin:0;line-height:1;font-size:13px}
+.tb .chip,.tb .btn,.tb .tbf,#pf .chip{height:30px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:0 10px;margin:0;line-height:1;font-size:12.5px;font-weight:700;border-radius:6px;gap:5px}
 .tb .tbf{justify-content:flex-start}
-.tb .tbf select,.tb .tbf input{height:32px;box-sizing:border-box;line-height:1;padding-top:0!important;padding-bottom:0!important;-webkit-appearance:none;appearance:none}
+.tb .tbf select,.tb .tbf input{height:28px;box-sizing:border-box;line-height:1;padding-top:0!important;padding-bottom:0!important;-webkit-appearance:none;appearance:none}
 .tb .tbf input[type=date]{min-height:0}
-.tb .tb-new{padding-left:12px;padding-right:12px}
+.filters#pf{position:sticky;position:-webkit-sticky;top:var(--tb2,150px);z-index:17;background:var(--bg);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding:0 0 6px;gap:6px}
+#pf::-webkit-scrollbar{display:none}
+#pf .chip{flex:none;white-space:nowrap}
+#pf .chip .ic{width:15px;height:15px}
+.tb .tbf{padding:0 7px}
+.tb .tbf select,.tb .tbf input{font-size:12.5px}
+@media(min-width:760px){#pf .chip:first-child{min-width:var(--pfx,0px);justify-content:center}#pf{gap:4px}#pf .chip:not(:first-child){padding:0 7px;gap:3px;font-size:12px}#pf::-webkit-scrollbar{display:block;height:5px}}
+#pf .chip small{font-size:11px;margin-left:1px}
+.tb .tb-new{padding-left:12px;padding-right:12px;font-weight:700}
 .tbw{position:-webkit-sticky}
 .seg0{display:inline-flex;gap:6px}
 .dd{position:relative}
@@ -311,8 +319,9 @@ diet:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 7c0-2 2-2 2-4M14 7c0-2 2-2
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/>',
 moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
 meds:'<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/>',
-symptoms:'<path d="M10 4a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z"/><path d="M12 9v7"/>',
-visits:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
+symptoms:'<path d="M14 3.5H7A2.5 2.5 0 0 0 4.5 6v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5v-7"/><path d="M8 8.5h4M8 12h3M8 15.5h6"/><path d="M20.2 3.8a1.7 1.7 0 0 0-2.4 0L12.5 9.1 12 12l2.9-.5 5.3-5.3a1.7 1.7 0 0 0 0-2.4z"/>',
+whole:'<circle cx="12" cy="4.3" r="2.3"/><path d="M6.2 10.6c0-1.5 1.1-2.6 2.6-2.6h6.4c1.5 0 2.6 1.1 2.6 2.6v3.6h-2.2V21h-3.2v-5.2h-1.6V21H8.4v-6.8H6.2z"/>',
+visits:'<path d="M6 3.5v5.5a4 4 0 0 0 8 0V3.5"/><path d="M5 3.5h2.4M12.6 3.5H15"/><path d="M10 13v1.8a4.2 4.2 0 0 0 8.4 0V14"/><circle cx="18.4" cy="12" r="2"/>',
 checkup:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 14l2 2 4-4"/>',
 settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
 brain:'<path d="M12 4v16"/><path d="M12 6a3 3 0 0 0-6 1 3 3 0 0 0-2 4 3 3 0 0 0 2 4 3 3 0 0 0 6 2"/><path d="M12 6a3 3 0 0 1 6 1 3 3 0 0 1 2 4 3 3 0 0 1-2 4 3 3 0 0 1-6 2"/>',
@@ -334,10 +343,10 @@ female:'<circle cx="12" cy="9" r="5"/><path d="M12 14v8M9 18h6"/>',
 virus:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'
 };
 const ICOL={vessel:'#ff8a5c',shield:'#7bd88f',gender:'#f78fb3',warn:'#ff6b6b',plan:'#e6c15a',leaf:'#d4b483',home:'#f4f1e8',vitals:'#ff6b81',diet:'#9be564',meds:'#4cc3ff',symptoms:'#ffb347',visits:'#5eead4',checkup:'#b78cff',settings:'#9aa3ad',
-brain:'#b78cff',eye:'#4cc3ff',ent:'#ffb347',lungs:'#5eead4',heart:'#ff6b81',stomach:'#ffd166',liver:'#d9955f',kidney:'#5b9dff',bone:'#d6c7a1',limb:'#9be564',skin:'#ff9e7a',body:'#e8e2d6',other:'#9aa0a6',drop:'#ff4d6d',flask:'#f4a259',female:'#ff8fb8',virus:'#c084fc'};
+brain:'#b78cff',eye:'#4cc3ff',ent:'#ffb347',lungs:'#5eead4',heart:'#ff6b81',stomach:'#ffd166',liver:'#d9955f',kidney:'#5b9dff',bone:'#d6c7a1',limb:'#9be564',skin:'#ff9e7a',body:'#e8e2d6',whole:'#e8e2d6',other:'#9aa0a6',drop:'#ff4d6d',flask:'#f4a259',female:'#ff8fb8',virus:'#c084fc'};
 const ic=(k,c,sz)=>`<svg class="ic" viewBox="0 0 24 24" style="color:${c||ICOL[k]||'currentColor'}${sz?`;width:${sz}px;height:${sz}px`:''}">${ICON[k]||''}</svg>`;
 $('#logo').innerHTML=ic('leaf','var(--pri)',24)+'<span class="t1">養序</span><span class="t2"><i class="sp">| </i><span id="slogan"></span></span>';
-(()=>{const nv=document.querySelector('nav'),st=()=>{const t=parseFloat(getComputedStyle(nv).top)||0;document.documentElement.style.setProperty('--tbt',(t+nv.offsetHeight)+'px')};st();if(window.ResizeObserver){const ro=new ResizeObserver(()=>setTimeout(st,0));ro.observe(nv);ro.observe(document.querySelector('header'))}window.addEventListener('resize',()=>setTimeout(st,50));window.addEventListener('load',st);window.__st=st})();
+(()=>{const nv=document.querySelector('nav'),st=()=>{const t=parseFloat(getComputedStyle(nv).top)||0,d=document.documentElement.style,a=t+nv.offsetHeight,w=document.querySelector('.tbw'),pf=document.querySelector('#pf'),b=a+(w?w.offsetHeight+6:0),c=b+(pf?pf.offsetHeight+6:0);const sb=document.querySelector('.tb-s');d.setProperty('--pfx',(sb&&pf&&innerWidth>=760?Math.round(sb.getBoundingClientRect().left-pf.getBoundingClientRect().left-6):0)+'px');d.setProperty('--tbt',a+'px');d.setProperty('--tb2',b+'px');d.setProperty('--tb3',c+'px')};st();if(window.ResizeObserver){const ro=new ResizeObserver(()=>setTimeout(st,0));ro.observe(nv);ro.observe(document.querySelector('header'))}window.addEventListener('resize',()=>setTimeout(st,50));window.addEventListener('load',st);window.__st=st})();
 (()=>{const h=document.querySelector('header'),set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');set();if(window.ResizeObserver)new ResizeObserver(set).observe(h);window.addEventListener('resize',set)})();
 
 /* ============ 症狀選單(可自行增減:部位 → 細項 → 症狀;順序是從頭到腳,最後是全身、其他) ============ */
@@ -402,7 +411,7 @@ const DEF_PARTS={
 '婦科':{i:'female',sub:{'月經':['月經','經痛','血塊'],'陰道':['分泌物異常','搔癢','異味'],'乳房':['脹痛','硬塊'],'下腹':['下腹痛','腰痠']}},
 '四肢':{i:'limb',sub:{'上臂':LIMB,'手肘':LIMB,'手腕':LIMB,'手指':LIMB,'大腿':LIMB,'膝蓋':LIMB,'小腿':LIMB,'腳踝':LIMB,'腳掌':LIMB,'腳趾':LIMB}},
 '皮膚':{i:'skin',sub:{'頭皮':SKIN,'臉':SKIN,'軀幹':SKIN,'手腳':SKIN}},
-'全身':{i:'body',sub:{'全身':['發燒','疲累','食慾差','畏寒','盜汗'],'精神':['精神差','煩躁','嗜睡'],'體溫':['發燒','體溫偏低'],'過敏':['過敏反應','蕁麻疹']}},
+'全身':{i:'whole',sub:{'全身':['發燒','疲累','食慾差','畏寒','盜汗'],'精神':['精神差','煩躁','嗜睡'],'體溫':['發燒','體溫偏低'],'過敏':['過敏反應','蕁麻疹']}},
 '其他':{i:'other',sub:{'其他':[]}}
 };
 /* ============ 選項系統:選項放在 Google 試算表的「選項」分頁;讀不到時用下面的預設值 ============ */
@@ -666,6 +675,7 @@ function render(){
   else if(UI.tab==='plan')m.innerHTML=planHTML();
   else if(UI.tab==='settings')m.innerHTML=settingsHTML();
   else{m.innerHTML=toolbar(UI.tab);drawList(UI.tab)}
+  if(window.__st){window.__st();setTimeout(window.__st,120)}
 }
 $('#who').onchange=e=>{cfg.person=e.target.value;saveCfg();render()};
 
