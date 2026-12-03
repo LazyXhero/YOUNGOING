@@ -220,21 +220,42 @@ html[data-theme=light] nav button.on{opacity:1}
 }
 
 /* toolbar: one sticky row */
-.tb{position:sticky;top:var(--tbt,100px);z-index:18;display:flex;gap:6px;align-items:center;background:var(--bg);padding:6px 0;margin-bottom:6px}
-.tb-new{flex:none;padding:8px 12px;white-space:nowrap}
-.tbf{display:flex;align-items:center;gap:5px;border:1px solid var(--c);border-radius:6px;background:color-mix(in srgb,var(--c) 10%,var(--card));padding:0 8px;min-width:0;color:var(--c)}
+.tbw{position:sticky;position:-webkit-sticky;top:var(--tbt,100px);z-index:18;background:var(--bg);padding:6px 0;margin-bottom:6px}
+.tb{display:flex;gap:6px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.tb::-webkit-scrollbar{display:none}
+.tb>*{flex:none}
+.tb-new{padding:7px 12px;white-space:nowrap}
+.tbg{display:inline-flex;gap:4px;padding-right:6px;margin-right:2px;border-right:1px solid var(--line)}
+.tbg:last-child{border-right:0}
+.tbg .chip{--c:var(--cc);border-color:var(--cc);color:var(--cc);white-space:nowrap}
+.tbg .chip.on{background:var(--cc);color:var(--bg);border-color:var(--cc)}
+.tb-m{--cc:#4cc3ff}.tb-v{--cc:#b78cff}
+.tb-d{--cc:#ffb347;border-color:var(--cc)!important;color:var(--cc)!important;background:color-mix(in srgb,var(--cc) 10%,var(--card))!important;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tbf{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--c);border-radius:6px;background:color-mix(in srgb,var(--c) 10%,var(--card));padding:0 7px;color:var(--c)}
 .tbf .ic{flex:none}
-.tbf select,.tbf input{border:0!important;background:transparent!important;color:var(--ink);padding:8px 2px!important;min-width:0;width:100%;outline:0;box-shadow:none!important}
-.tb-m{--c:#4cc3ff;flex:0 1 128px}
-.tb-s{--c:#7bd88f;flex:1 1 110px}
-html[data-theme=light] .tb-m{--c:#2a7fb0}
-html[data-theme=light] .tb-s{--c:#2f8a4a}
+.tbf select,.tbf input{border:0!important;background:transparent!important;color:var(--ink);padding:6px 2px!important;outline:0;box-shadow:none!important;font-size:13px}
+.tbf span{font-size:12px;font-weight:600}
+.tb-s{--c:#7bd88f}.tb-s input{width:78px}.tb-s input:focus{width:130px}
+.tb-r{--c:#ffb347}.tb-r input{width:118px}
+.tb-g{--c:#5eead4}.tb-g select{max-width:130px}
+html[data-theme=light] .tb-m,html[data-theme=light] .tb-v{filter:none}
+html[data-theme=light] .tb-m{--cc:#2a7fb0}html[data-theme=light] .tb-v{--cc:#7a55c4}
+html[data-theme=light] .tb-d,html[data-theme=light] .tb-r{--cc:#b86a00;--c:#b86a00}
+html[data-theme=light] .tb-s{--c:#2f8a4a}html[data-theme=light] .tb-g{--c:#1f8a7a}
+html[data-theme=light] .tbg .chip.on{color:#fffdf8}
+#ddpc{position:relative}
+.tb .chip,.tb .btn,.tb .tbf{height:34px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding-top:0;padding-bottom:0;margin:0;line-height:1;font-size:13px}
+.tb .tbf{justify-content:flex-start}
+.tb .tbf select,.tb .tbf input{height:32px;box-sizing:border-box;line-height:1;padding-top:0!important;padding-bottom:0!important;-webkit-appearance:none;appearance:none}
+.tb .tbf input[type=date]{min-height:0}
+.tb .tb-new{padding-left:12px;padding-right:12px}
+.tbw{position:-webkit-sticky}
 .seg0{display:inline-flex;gap:6px}
 .dd{position:relative}
 .ddb{display:inline-flex;align-items:center;gap:6px}
 .caret{width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);margin-left:2px}
 .ddb.open .caret{transform:rotate(-135deg) translateY(-2px)}
-.ddp{position:absolute;z-index:30;top:calc(100% + 4px);left:0;width:260px;max-width:86vw;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.28);padding:8px}
+.ddp{position:absolute;z-index:30;top:2px;left:0;width:260px;max-width:86vw;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.28);padding:8px}
 .ddh{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
 .ddl{max-height:260px;overflow:auto}
 .ddy{padding:6px 2px 2px;font-weight:600;border-top:1px solid var(--line);margin-top:4px}
@@ -316,7 +337,7 @@ const ICOL={vessel:'#ff8a5c',shield:'#7bd88f',gender:'#f78fb3',warn:'#ff6b6b',pl
 brain:'#b78cff',eye:'#4cc3ff',ent:'#ffb347',lungs:'#5eead4',heart:'#ff6b81',stomach:'#ffd166',liver:'#d9955f',kidney:'#5b9dff',bone:'#d6c7a1',limb:'#9be564',skin:'#ff9e7a',body:'#e8e2d6',other:'#9aa0a6',drop:'#ff4d6d',flask:'#f4a259',female:'#ff8fb8',virus:'#c084fc'};
 const ic=(k,c,sz)=>`<svg class="ic" viewBox="0 0 24 24" style="color:${c||ICOL[k]||'currentColor'}${sz?`;width:${sz}px;height:${sz}px`:''}">${ICON[k]||''}</svg>`;
 $('#logo').innerHTML=ic('leaf','var(--pri)',24)+'<span class="t1">養序</span><span class="t2"><i class="sp">| </i><span id="slogan"></span></span>';
-(()=>{const nv=document.querySelector('nav'),st=()=>{const t=parseFloat(getComputedStyle(nv).top)||0;document.documentElement.style.setProperty('--tbt',(t+nv.offsetHeight)+'px')};st();if(window.ResizeObserver){const ro=new ResizeObserver(()=>setTimeout(st,0));ro.observe(nv);ro.observe(document.querySelector('header'))}window.addEventListener('resize',()=>setTimeout(st,50));window.addEventListener('load',st)})();
+(()=>{const nv=document.querySelector('nav'),st=()=>{const t=parseFloat(getComputedStyle(nv).top)||0;document.documentElement.style.setProperty('--tbt',(t+nv.offsetHeight)+'px')};st();if(window.ResizeObserver){const ro=new ResizeObserver(()=>setTimeout(st,0));ro.observe(nv);ro.observe(document.querySelector('header'))}window.addEventListener('resize',()=>setTimeout(st,50));window.addEventListener('load',st);window.__st=st})();
 (()=>{const h=document.querySelector('header'),set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');set();if(window.ResizeObserver)new ResizeObserver(set).observe(h);window.addEventListener('resize',set)})();
 
 /* ============ 症狀選單(可自行增減:部位 → 細項 → 症狀;順序是從頭到腳,最後是全身、其他) ============ */
@@ -639,7 +660,7 @@ function render(){
   const w=$('#who');
   w.innerHTML='<option value="">全部成員</option>'+persons().map(n=>`<option ${n===cfg.person?'selected':''}>${esc(n)}</option>`).join('');
   $('#nav').innerHTML=TABS.map(t=>`<button class="${UI.tab===t[0]?'on':''}" data-act="tab" data-t="${t[0]}" style="color:${ICOL[t[1]]||'var(--mut)'}">${ic(t[1])}${t[2]}</button>`).join('');
-  badge();
+  badge();if(window.__st)window.__st();
   const m=$('#main');
   if(UI.tab==='home')m.innerHTML=homeHTML();
   else if(UI.tab==='plan')m.innerHTML=planHTML();
@@ -653,12 +674,14 @@ function toolbar(key){
   const f=UI.f[key]=UI.f[key]||{};const s=SEC[key];
   const cmp=key==='checkup'&&UI.cmp;
   const sq=cmp?(UI.f.checkup.ci||''):(f.q||'');
-  let h=`<div class="tb"><button class="btn tb-new" data-act="new" data-k="${key}">新增+</button>`;
-  if(persons().length)h+=`<label class="tbf tb-m">${ic('user','currentColor',16)}<select id="tbw" aria-label="成員"><option value="">全部成員</option>${persons().map(n=>`<option ${n===cfg.person?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
-  h+=`<label class="tbf tb-s">${ic('srch','currentColor',16)}<input type="search" id="${cmp?'ci':'q'}" placeholder="搜尋" value="${esc(sq)}"></label></div>`;
-  if(key==='checkup')h+=`<div class="bar"><span class="seg0"><button class="chip ${UI.cmp?'on':''}" data-act="cmpv" data-v="1">歷年比較</button><button class="chip ${UI.cmp?'':'on'}" data-act="cmpv" data-v="0">單年清單</button></span></div>`;
+  let h=`<div class="tbw"><div class="tb"><button class="btn tb-new" data-act="new" data-k="${key}">新增+</button><span class="tbg tb-m">`;
+  if(persons().length)h+=`<button class="chip ${!cfg.person?'on':''}" data-act="who" data-w="">全部成員</button>${persons().map(n=>`<button class="chip ${cfg.person===n?'on':''}" data-act="who" data-w="${esc(n)}">${esc(n)}</button>`).join('')}`;
+  h+=`</span><label class="tbf tb-s">${ic('srch','currentColor',15)}<input type="search" id="${cmp?'ci':'q'}" placeholder="搜尋" value="${esc(sq)}"></label>`;
+  if(key==='checkup')h+=`<span class="tbg tb-v"><button class="chip ${UI.cmp?'on':''}" data-act="cmpv" data-v="1">歷年比較</button><button class="chip ${UI.cmp?'':'on'}" data-act="cmpv" data-v="0">單年清單</button></span>`;
+  if(cmp)h+=`<button class="chip tb-d" id="ddb" data-act="cyo"></button><label class="tbf tb-g"><select id="cg"><option value="">全部大項</option>${CK.map((g,i)=>`<option value="${i}" ${String(f.cg)===String(i)?'selected':''}>${g[0]}</option>`).join('')}</select></label>`;
+  else h+=`<label class="tbf tb-r"><span>起</span><input type="date" id="df" value="${esc(f.from||'')}" title="起"></label><label class="tbf tb-r"><span>迄</span><input type="date" id="dt" value="${esc(f.to||'')}" title="迄"></label>`;
+  h+='</div><div id="ddpc"></div></div>';
   if(cmp)return h+'<div id="list"></div>';
-  h+=`<div class="bar"><input type="date" id="df" value="${esc(f.from||'')}" title="起"><input type="date" id="dt" value="${esc(f.to||'')}" title="迄"></div>`;
   if(s.hasPart)h+='<div class="filters" id="pf"></div>';
   h+='<div class="split"><div id="chartbox"></div><div id="list"></div></div>';
   return h;
@@ -1101,17 +1124,19 @@ function drawCompare(){
   f.yrs=(f.yrs||[]).filter(y=>years.includes(y));
   const byY={};years.forEach(d=>{(byY[d.slice(0,4)]=byY[d.slice(0,4)]||[]).push(d)});
   const nsel=f.yrs.length;
-  let h=`<div class="bar ddbar"><div class="dd"><button class="btn sec ddb ${f.ddo?'open':''}" data-act="cyo">${ic('cal','currentColor',16)}比較日期:${nsel?'已選 '+nsel+' 次':'最近 8 次'}<span class="caret"></span></button>`;
+  const dbn=$('#ddb');if(dbn){dbn.innerHTML=`${ic('cal','currentColor',15)}比較日期:${nsel?'已選 '+nsel+' 次':'最近 8 次'}<span class="caret"></span>`;dbn.classList.toggle('open',!!f.ddo)}
+  let pn='';
   if(f.ddo){
-    h+=`<div class="ddp"><div class="ddh"><button class="chip ${nsel?'':'on'}" data-act="cy" data-v="">最近 8 次</button><button class="chip" data-act="cyall">全選</button><button class="chip" data-act="cyo">完成</button></div><div class="ddl">`;
+    pn=`<div class="ddp"><div class="ddh"><button class="chip ${nsel?'':'on'}" data-act="cy" data-v="">最近 8 次</button><button class="chip" data-act="cyall">全選</button><button class="chip" data-act="cyo">完成</button></div><div class="ddl">`;
     Object.keys(byY).sort().reverse().forEach(y=>{
       const all=byY[y].every(d=>f.yrs.includes(d));
-      h+=`<div class="ddy"><label><input type="checkbox" data-act="cyy" data-v="${y}" ${all?'checked':''}> ${y} 年 <small>${byY[y].length} 次</small></label></div>`;
-      byY[y].forEach(d=>{h+=`<label class="ddi"><input type="checkbox" data-act="cy" data-v="${d}" ${f.yrs.includes(d)?'checked':''}> ${d.replace(/-/g,'/')}</label>`});
+      pn+=`<div class="ddy"><label><input type="checkbox" data-act="cyy" data-v="${y}" ${all?'checked':''}> ${y} 年 <small>${byY[y].length} 次</small></label></div>`;
+      byY[y].forEach(d=>{pn+=`<label class="ddi"><input type="checkbox" data-act="cy" data-v="${d}" ${f.yrs.includes(d)?'checked':''}> ${d.replace(/-/g,'/')}</label>`});
     });
-    h+=`</div></div>`;
+    pn+=`</div></div>`;
   }
-  h+=`</div><select id="cg" style="flex:1;min-width:140px"><option value="">全部大項</option>${CK.map((g,i)=>`<option value="${i}" ${String(f.cg)===String(i)?'selected':''}>${g[0]}</option>`).join('')}</select></div>`;
+  const pc=$('#ddpc');if(pc){const ol=pc.querySelector('.ddl'),st=ol?ol.scrollTop:0;pc.innerHTML=pn;const nl=pc.querySelector('.ddl');if(nl)nl.scrollTop=st}
+  let h='';
   const blocks=ps.map(who=>({who,sex:sexOf(who),recs:(DB['健檢紀錄']||[]).filter(r=>r['姓名']===who).filter(r=>!f.yrs.length||f.yrs.includes(String(r['健檢日期']).slice(0,10))).sort((a,b)=>(b['健檢日期']||'').localeCompare(a['健檢日期']||'')).slice(0,f.yrs.length?24:8)})).filter(b=>b.recs.length);
   if(!blocks.length){L.innerHTML=h+'<div class="empty">'+(cfg.person?esc(cfg.person)+' ':'')+'還沒有健檢紀錄</div>';bindCmp();return}
   h+=ckChart(blocks.map(b=>b.who),f)+'<div class="note" style="margin:0 0 8px">點項目名稱可以看趨勢圖;紅字加警示符號 = 超出標準值,或你標記為異常</div>';
