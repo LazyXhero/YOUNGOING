@@ -19,6 +19,10 @@ header h1 .t2{font-weight:700}header h1 .t2 i{font-style:normal}
 header h1{font-weight:700;margin:0;flex:1;min-width:120px;color:var(--pri);display:flex;align-items:center;gap:8px}
 header select{font:inherit;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card2);color:var(--ink);max-width:140px;width:auto}
 #theme{background:transparent;border:1px solid var(--line);color:var(--pri);border-radius:6px;padding:4px 9px;line-height:0}
+#online{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:6px;padding:5px 10px;color:var(--mut);font-size:12px;font-weight:700;letter-spacing:.5px;white-space:nowrap}
+#online[hidden]{display:none}
+#online i{width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 3px rgba(61,220,132,.2)}
+#online b{color:var(--ink)}
 #sync{background:transparent;border-radius:6px;padding:5px 12px;border:1px solid var(--line);color:var(--mut)}
 nav{position:sticky;top:var(--hh,58px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:4px 8px}
 @media(min-width:760px){nav{grid-template-columns:repeat(8,1fr)}}
@@ -282,6 +286,7 @@ html[data-theme=light] .tbg .chip.on{color:#fffdf8}
   <select id="who" aria-label="切換人員"></select>
   <button id="theme" data-act="theme" aria-label="切換白天 / 黑夜"></button>
   <button id="sync" data-act="sync"></button>
+  <span id="online" hidden></span>
 </header>
 <nav id="nav"></nav>
 <main class="wrap" id="main"></main>
@@ -653,6 +658,19 @@ function ckMetaSync(){
   const items=CK.flatMap(g=>g[2].map(i=>({g:g[0],k:i[0],u:i[1],t:i[2]==='t',en:EN[i[0]]||'',ref:REF[i[0]]||null,old:inv[i[0]]||''})));
   api('POST',{action:'ckMeta',items}).catch(()=>{});
 }
+/* 目前在線人數 */
+const CID=Math.random().toString(36).slice(2,12);
+async function pingOnline(){
+  const o=$('#online');if(!o)return;
+  if(!cfg.url||document.hidden){if(!cfg.url)o.hidden=true;return}
+  try{const u=new URL(cfg.url);u.searchParams.set('action','ping');u.searchParams.set('cid',CID);if(cfg.token)u.searchParams.set('token',cfg.token);
+    const r=await(await fetch(u)).json();
+    if(r&&r.ok&&typeof r.online==='number'){o.innerHTML=`<i></i>ONLINE <b>${r.online}</b>`;o.hidden=false}else o.hidden=true}
+  catch(e){o.hidden=true}
+}
+setInterval(pingOnline,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pingOnline()});
+setTimeout(pingOnline,1500);
 function badge(){
   const b=$('#sync');
   if(!cfg.url)b.textContent='未連線';
