@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0a0b">
 <title>養序</title>
 <style>
@@ -1064,8 +1064,12 @@ function drawCompare(){
   const L=$('#list'),f=UI.f.checkup=UI.f.checkup||{};
   const ps=cfg.person?[cfg.person]:persons();
   if(!ps.length){L.innerHTML='<div class="empty">請先新增人員</div>';return}
-  let h=`<div class="bar"><select id="cg" style="flex:1"><option value="">全部大項</option>${CK.map((g,i)=>`<option value="${i}" ${String(f.cg)===String(i)?'selected':''}>${g[0]}</option>`).join('')}</select><input type="search" id="ci" placeholder="搜尋項目" value="${esc(f.ci||'')}" style="flex:1"></div>`;
-  const blocks=ps.map(who=>({who,sex:sexOf(who),recs:(DB['健檢紀錄']||[]).filter(r=>r['姓名']===who).sort((a,b)=>(b['健檢日期']||'').localeCompare(a['健檢日期']||'')).slice(0,8)})).filter(b=>b.recs.length);
+  const allRecs=(DB['健檢紀錄']||[]).filter(r=>ps.includes(r['姓名'])&&r['健檢日期']);
+  const years=[...new Set(allRecs.map(r=>String(r['健檢日期']).slice(0,4)))].sort().reverse();
+  f.yrs=(f.yrs||[]).filter(y=>years.includes(y));
+  let h=`<div class="filters" style="margin-bottom:8px"><span style="color:var(--mut);align-self:center">比較年份</span><button class="chip ${f.yrs.length?'':'on'}" data-act="cy" data-v="">全部(最近 8 次)</button>${years.map(y=>`<button class="chip ${f.yrs.includes(y)?'on':''}" data-act="cy" data-v="${y}">${y}</button>`).join('')}</div>`;
+  h+=`<div class="bar"><select id="cg" style="flex:1"><option value="">全部大項</option>${CK.map((g,i)=>`<option value="${i}" ${String(f.cg)===String(i)?'selected':''}>${g[0]}</option>`).join('')}</select><input type="search" id="ci" placeholder="搜尋項目" value="${esc(f.ci||'')}" style="flex:1"></div>`;
+  const blocks=ps.map(who=>({who,sex:sexOf(who),recs:(DB['健檢紀錄']||[]).filter(r=>r['姓名']===who).filter(r=>!f.yrs.length||f.yrs.includes(String(r['健檢日期']).slice(0,4))).sort((a,b)=>(b['健檢日期']||'').localeCompare(a['健檢日期']||'')).slice(0,f.yrs.length?24:8)})).filter(b=>b.recs.length);
   if(!blocks.length){L.innerHTML=h+'<div class="empty">'+(cfg.person?esc(cfg.person)+' ':'')+'還沒有健檢紀錄</div>';bindCmp();return}
   h+=ckChart(blocks.map(b=>b.who),f)+'<div class="note" style="margin:0 0 8px">點項目名稱可以看趨勢圖;紅字加警示符號 = 超出標準值,或你標記為異常</div>';
   blocks.forEach(b=>{
@@ -1082,7 +1086,7 @@ function drawCompare(){
     });
     h+='</table></div>';
   });
-  h+='<div class="note">每人最多顯示最近 8 次。標準值是一般成人的參考範圍,各醫院略有不同,請以你的報告為準。</div>';
+  h+=`<div class="note">${f.yrs.length?'目前只顯示你選的年份,可以同時選好幾年來比較。':'每人最多顯示最近 8 次;上面選年份可以指定要比較哪幾年。'}標準值是一般成人的參考範圍,各醫院略有不同,請以你的報告為準。</div>`;
   L.innerHTML=h;bindCmp();
 }
 function bindCmp(){
@@ -1388,6 +1392,7 @@ document.addEventListener('click',async e=>{
   else if(a==='hmore'){UI.hn=(UI.hn||60)+60;render()}
   else if(a==='pl'){UI.plan.who=el.dataset.w;render()}
   else if(a==='pd'){UI.plan.days=+el.dataset.v;render()}
+  else if(a==='cy'){const f=UI.f.checkup=UI.f.checkup||{},v=el.dataset.v;f.yrs=v?(f.yrs||[]).includes(v)?f.yrs.filter(x=>x!==v):[...(f.yrs||[]),v]:[];drawCompare()}
   else if(a==='cmpv'){UI.cmp=el.dataset.v==='1';render()}
   else if(a==='theme'){THEME=THEME==='light'?'dark':'light';try{localStorage.setItem('hr_theme',THEME)}catch(e){}applyTheme();render()}
   else if(a==='sync'){if(!cfg.url){UI.tab='settings';render()}else{lastErr='';await flush();if(!Q.length&&!lastErr)toast('已同步')}}
@@ -1417,13 +1422,23 @@ setInterval(autoPull,60000);
 
 document.addEventListener('click',e=>{const t=e.target.closest('.ckl,.kv,.blk');if(t&&!e.target.closest('button,a,input,select,textarea,label'))t.classList.toggle('hls')});
 /* ============ 白天 / 黑夜模式 ============ */
+
+/* light-theme contrast: darken bright pastel hex colours in rendered nodes */
+function dkHex(h){const n=parseInt(h.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255,L=(.299*r+.587*g+.114*b)/255;if(L<.42)return h;const k=.38/L,f=v=>Math.round(v*k).toString(16).padStart(2,'0');return '#'+f(r)+f(g)+f(b)}
+function dkFix(root){if(THEME!=='light')return;const re=/#[0-9a-fA-F]{6}(?![0-9a-fA-F])/g;
+  const els=root.nodeType===1?[root,...root.querySelectorAll('[style*="#"],[fill^="#"],[stroke^="#"]')]:[];
+  els.forEach(e=>{if(e.dataset&&e.dataset.dk)return;
+    const st=e.getAttribute('style');if(st&&st.includes('#')){e.setAttribute('style',st.replace(re,dkHex))}
+    ['fill','stroke'].forEach(k=>{const v=e.getAttribute(k);if(v&&/^#[0-9a-fA-F]{6}$/.test(v))e.setAttribute(k,dkHex(v))});
+    if(e.dataset)e.dataset.dk=1})}
+let dkT=0;new MutationObserver(m=>{if(THEME!=='light')return;clearTimeout(dkT);dkT=setTimeout(()=>dkFix(document.body),30)}).observe(document.body,{childList:true,subtree:true});
 let THEME='dark';try{THEME=localStorage.getItem('hr_theme')||'dark'}catch(e){}
 const ICOL_D=Object.assign({},ICOL),ICOL_L={};
 Object.keys(ICOL_D).forEach(k=>{const h=ICOL_D[k].replace('#','');ICOL_L[k]='#'+[0,2,4].map(i=>Math.round(parseInt(h.substr(i,2),16)*.66).toString(16).padStart(2,'0')).join('')});
 ICOL_L.home='#3b372f';ICOL_L.settings='#5f6773';
 function applyTheme(){
   document.documentElement.dataset.theme=THEME;
-  Object.assign(ICOL,THEME==='light'?ICOL_L:ICOL_D);
+  Object.assign(ICOL,THEME==='light'?ICOL_L:ICOL_D);setTimeout(()=>dkFix(document.body),50);
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEME==='light'?'#f5f1e8':'#0a0a0b';
   const b=$('#theme');if(b){b.innerHTML=ic(THEME==='light'?'moon':'sun','var(--pri)',18);b.title=THEME==='light'?'切換成黑夜模式':'切換成白天模式'}
   const l=$('#logo');if(l)l.firstElementChild.style.color='var(--pri)';
