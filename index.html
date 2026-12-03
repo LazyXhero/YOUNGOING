@@ -8,8 +8,8 @@
 <style>
 :root{--bg:#0a0a0b;--card:#141416;--card2:#1a1a1d;--ink:#f1ede6;--mut:#8d8a84;--pri:#d4b483;--pri2:rgba(212,180,131,.12);--on:#14110c;--warn:#ff7a7a;--warn2:rgba(255,122,122,.12);--line:#27272b;--r:6px;--hlc:rgba(60,255,110,.36)}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;color-scheme:dark}
-body{margin:0;font:15px/1.55 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei","微軟正黑體",sans-serif;background:var(--bg);color:var(--ink);background-image:radial-gradient(900px 400px at 85% -10%,rgba(212,180,131,.08),transparent 60%)}
+html{-webkit-text-size-adjust:100%;color-scheme:dark;background:var(--bg)}
+body{margin:0;font:15px/1.55 -apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei","微軟正黑體",sans-serif;background:var(--bg);color:var(--ink)}
 h1,h3,small{font-size:inherit}
 button{font:inherit;cursor:pointer}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
@@ -176,7 +176,6 @@ h3{margin:20px 0 9px;font-weight:700;color:var(--pri)}
 
 /* ===== 白天模式(柔和米白) ===== */
 html[data-theme=light]{--bg:#f5f1e8;--card:#fffdf8;--card2:#f0ebdf;--ink:#2d2a24;--mut:#7a7467;--pri:#9a6b1f;--pri2:rgba(154,107,31,.12);--on:#fffdf8;--warn:#d24545;--warn2:rgba(210,69,69,.1);--line:#e1dacb;--hlc:rgba(60,185,100,.34);color-scheme:light}
-html[data-theme=light] body{background-image:radial-gradient(900px 400px at 85% -10%,rgba(154,107,31,.07),transparent 60%)}
 html[data-theme=light] input::placeholder,html[data-theme=light] textarea::placeholder{color:#aaa396}
 html[data-theme=light] input[readonly]{background:#ece6d8}
 html[data-theme=light] .tag{background:#ece6d8}
@@ -1065,11 +1064,11 @@ function drawCompare(){
   const ps=cfg.person?[cfg.person]:persons();
   if(!ps.length){L.innerHTML='<div class="empty">請先新增人員</div>';return}
   const allRecs=(DB['健檢紀錄']||[]).filter(r=>ps.includes(r['姓名'])&&r['健檢日期']);
-  const years=[...new Set(allRecs.map(r=>String(r['健檢日期']).slice(0,4)))].sort().reverse();
+  const years=[...new Set(allRecs.map(r=>String(r['健檢日期']).slice(0,10)))].sort().reverse();
   f.yrs=(f.yrs||[]).filter(y=>years.includes(y));
-  let h=`<div class="filters" style="margin-bottom:8px"><span style="color:var(--mut);align-self:center">比較年份</span><button class="chip ${f.yrs.length?'':'on'}" data-act="cy" data-v="">全部(最近 8 次)</button>${years.map(y=>`<button class="chip ${f.yrs.includes(y)?'on':''}" data-act="cy" data-v="${y}">${y}</button>`).join('')}</div>`;
+  let h=`<div class="filters" style="margin-bottom:8px"><span style="color:var(--mut);align-self:center">比較日期</span><button class="chip ${f.yrs.length?'':'on'}" data-act="cy" data-v="">全部(最近 8 次)</button>${years.map(y=>`<button class="chip ${f.yrs.includes(y)?'on':''}" data-act="cy" data-v="${y}">${y.replace(/-/g,'/')}</button>`).join('')}</div>`;
   h+=`<div class="bar"><select id="cg" style="flex:1"><option value="">全部大項</option>${CK.map((g,i)=>`<option value="${i}" ${String(f.cg)===String(i)?'selected':''}>${g[0]}</option>`).join('')}</select><input type="search" id="ci" placeholder="搜尋項目" value="${esc(f.ci||'')}" style="flex:1"></div>`;
-  const blocks=ps.map(who=>({who,sex:sexOf(who),recs:(DB['健檢紀錄']||[]).filter(r=>r['姓名']===who).filter(r=>!f.yrs.length||f.yrs.includes(String(r['健檢日期']).slice(0,4))).sort((a,b)=>(b['健檢日期']||'').localeCompare(a['健檢日期']||'')).slice(0,f.yrs.length?24:8)})).filter(b=>b.recs.length);
+  const blocks=ps.map(who=>({who,sex:sexOf(who),recs:(DB['健檢紀錄']||[]).filter(r=>r['姓名']===who).filter(r=>!f.yrs.length||f.yrs.includes(String(r['健檢日期']).slice(0,10))).sort((a,b)=>(b['健檢日期']||'').localeCompare(a['健檢日期']||'')).slice(0,f.yrs.length?24:8)})).filter(b=>b.recs.length);
   if(!blocks.length){L.innerHTML=h+'<div class="empty">'+(cfg.person?esc(cfg.person)+' ':'')+'還沒有健檢紀錄</div>';bindCmp();return}
   h+=ckChart(blocks.map(b=>b.who),f)+'<div class="note" style="margin:0 0 8px">點項目名稱可以看趨勢圖;紅字加警示符號 = 超出標準值,或你標記為異常</div>';
   blocks.forEach(b=>{
@@ -1086,7 +1085,7 @@ function drawCompare(){
     });
     h+='</table></div>';
   });
-  h+=`<div class="note">${f.yrs.length?'目前只顯示你選的年份,可以同時選好幾年來比較。':'每人最多顯示最近 8 次;上面選年份可以指定要比較哪幾年。'}標準值是一般成人的參考範圍,各醫院略有不同,請以你的報告為準。</div>`;
+  h+=`<div class="note">${f.yrs.length?'目前只顯示你選的日期,可以同時選好幾次來比較。':'每人最多顯示最近 8 次;上面選日期可以指定要比較哪幾次。'}標準值是一般成人的參考範圍,各醫院略有不同,請以你的報告為準。</div>`;
   L.innerHTML=h;bindCmp();
 }
 function bindCmp(){
