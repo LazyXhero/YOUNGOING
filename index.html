@@ -515,7 +515,7 @@ meds:{sheet:'用藥紀錄',label:'用藥紀錄(舊)',i:'meds',fields:[
 visits:{sheet:'就診紀錄',label:'醫藥',i:'visits',hasPart:1,fields:[
  {k:'部位',t:'part'},{k:'醫院名稱',t:'text',full:1},{k:'醫生',t:'text'},{k:'診斷與醫囑',t:'area'},{t:'meds'},{k:'用藥天數',u:'天'}]},
 symptoms:{sheet:'身體狀況',label:'身體狀況',i:'symptoms',hasPart:1,again:1,fields:[
- {k:'部位',t:'part'},{k:'症狀',t:'chips'},{k:'其他說明',t:'text',full:1},{k:'備註',t:'area'}]},
+ {k:'部位',t:'part'},{k:'症狀',t:'chips'},{k:'持續天數',u:'天'},{k:'其他說明',t:'text',full:1},{k:'備註',t:'area'}]},
 checkup:{sheet:'健檢紀錄',label:'健康檢查',i:'checkup',date:'健檢日期'}
 };
 /* ============ 英文名稱(顯示在中文旁邊;試算表欄位仍用中文) ============ */
@@ -767,7 +767,7 @@ function cardHTML(key,r,tagged){
   }else if(key==='symptoms'){
     head=`<b></b>${who}${partTag(r)}`;
     const teeth=String(r['症狀']||'').split('、').map(parseSym).filter(x=>{const c=x[1].split('/');return c.length===4&&(c[1]==='乳牙'||c[1]==='恆牙')}).map(x=>{const c=x[1].split('/');return `<div class="note" style="margin:6px 0 0">${toothHint(c)}</div>${toothPanel(c,c[1],true)}`}).join('');
-    body=`<div class="card-h" style="margin-bottom:0">${symTags(r['症狀'])}</div>${teeth}${r['其他說明']?`<div class="note">${esc(r['其他說明'])}</div>`:''}${r['備註']?`<div class="note">${esc(r['備註'])}</div>`:''}`;
+    body=`<div class="card-h" style="margin-bottom:0">${symTags(r['症狀'])}</div>${symDays(r)>1?`<div class="kvs" style="margin-top:8px"><span class="kv"><i>持續期間</i>${md(r['日期'])} – ${md(symEnd(r))} · ${symDays(r)} 天</span></div>`:''}${teeth}${r['其他說明']?`<div class="note">${esc(r['其他說明'])}</div>`:''}${r['備註']?`<div class="note">${esc(r['備註'])}</div>`:''}`;
   }else{
     const titles={visits:r['醫院名稱'],diet:''};
     head=`<b>${esc(titles[key]||'')}</b>${who}${partTag(r)}`;
@@ -793,6 +793,11 @@ const medDays=r=>Math.max(1,Math.min(366,Math.round(Number(r['用藥天數'])||1
 const medEnd=r=>addDaysFrom(r['日期'],medDays(r)-1);
 function addDaysFrom(d,n){const t=new Date(String(d)+'T00:00:00');t.setDate(t.getDate()+n);return t.getFullYear()+'-'+p2(t.getMonth()+1)+'-'+p2(t.getDate())}
 const medCovers=(r,t)=>r['日期']&&String(r['日期'])<=t&&t<=medEnd(r);
+/* ============ 症狀:一筆登記可連續多天,每一天都算進統計 ============ */
+const symDays=r=>Math.max(1,Math.min(90,Math.round(Number(r['持續天數'])||1)));
+const symEnd=r=>addDaysFrom(r['日期'],symDays(r)-1);
+const symCovers=(r,t)=>r['日期']&&String(r['日期'])<=t&&t<=symEnd(r);
+function expandSym(rows){const out=[],T=TODAY();rows.forEach(r=>{if(!r['日期'])return;for(let i=0;i<symDays(r);i++){const d=addDaysFrom(r['日期'],i);if(i>0&&d>T)break;out.push(i?{...r,'日期':d}:r)}});return out}
 function expandMeds(rows){const out=[],T=TODAY();rows.forEach(r=>{if(!r['日期'])return;for(let i=0;i<medDays(r);i++){const d=addDaysFrom(r['日期'],i);if(d>T)break;out.push({...r,'日期':d})}});return out}
 /* ============ 圖表 ============ */
 const PAL=['#d4b483','#4cc3ff','#ff6b81','#9be564','#b78cff','#ffb347','#5eead4'];
@@ -905,7 +910,7 @@ function chartHTML(key,rows){
   if(key==='vitals')return vitalsChart(rows,f);
   if(key==='diet'){const C=(t,k,u,un)=>barPanel(key,t,rows,f,{val:r=>numOf(r[k]),grp:r=>r['姓名'],gcol:(n,i)=>PAL[i%PAL.length],unit:un,avg:1,stat:(a,d,g)=>g===1?`平均 ${nf(a/d)} ${u}/天(有記錄的 ${d} 天)`:`區間合計 ${nf(a)} ${u}`});
     return C('每日飲水 ml','飲水','ml',' ml')+C('每日睡眠時數','睡眠時數','小時',' 小時')+C('每日運動分鐘','運動分鐘','分鐘',' 分')}
-  if(key==='symptoms')return barPanel(key,'每日症狀紀錄數',rows,f,{val:()=>1,grp:r=>bigsOf(r),gcol:n=>pcol(n),unit:' 筆',alwaysLegend:1,top:r=>String(r['症狀']||'').split('、').filter(Boolean).map(e=>parseSym(e)[0]),stat:(t,d)=>`區間共 ${t} 筆,${d} 天有症狀`});
+  if(key==='symptoms')return barPanel(key,'每日症狀紀錄數',expandSym(rows),f,{val:()=>1,grp:r=>bigsOf(r),gcol:n=>pcol(n),unit:' 筆',alwaysLegend:1,top:r=>String(r['症狀']||'').split('、').filter(Boolean).map(e=>parseSym(e)[0]),stat:(t,d)=>`區間共 ${t} 筆(連續幾天的,每天各算一筆),${d} 天有症狀`});
   if(key==='visits'){
     const T=String(f.rg)==='all'?'全部':'近 '+Math.max(90,Number(f.rg||360))+' 天';
     const mr=expandMeds(rows.filter(r=>medList(r).length));
@@ -1250,7 +1255,7 @@ function analyze(name,days){
   const sex=per['性別']==='男'||per['性別']==='女'?per['性別']:'';
   const mine=sh=>(DB[sh]||[]).filter(r=>r['姓名']===name);
   const inR=r=>(r['日期']||'')>=from;
-  const diet=mine('飲食飲水').filter(inR),sym=mine('身體狀況').filter(inR);
+  const diet=mine('飲食飲水').filter(inR),sym=expandSym(mine('身體狀況')).filter(inR);
   const vit=mine('身體數值').sort((a,b)=>((a['日期']||'')+(a['時間']||'')).localeCompare((b['日期']||'')+(b['時間']||'')));
   const lastV=k=>{for(let i=vit.length-1;i>=0;i--){const n=num(vit[i][k]);if(n!==null)return n}return null};
   const S={name,days,age,sex,per,diet,tips:[],tiles:[],missing:[]};
@@ -1375,7 +1380,7 @@ function periodInfo(name){
   if(!starts.length)return null;
   const gaps=[];for(let i=1;i<starts.length;i++)gaps.push(dfd(starts[i-1],starts[i]));
   const g=gaps.filter(x=>x>=18&&x<=60).slice(-6);
-  const cl=g.length?Math.round(avgOf(g)):28;
+  const cl=28;/* 固定用 28 天推算 */
   const lens=starts.map(s=>{const e=ev.find(x=>x.st==='結束'&&dfd(s,x.d)>=0&&dfd(s,x.d)<=14);return e?dfd(s,e.d)+1:null}).filter(x=>x);
   const pl=lens.length?Math.round(avgOf(lens)):5;
   return {starts,cl,pl,reg:g.length>=2,gaps:g,lensKnown:lens.length};
@@ -1397,7 +1402,7 @@ function periodHTML(name,S){
    +`<div class="card" style="margin:0"><div class="note" style="margin:0">今天是</div><div style="font-weight:700;color:${late?'#ffb347':ph.c};margin:2px 0">${late?'月經遲了 '+late+' 天':ph.n}</div><div class="note" style="margin:0">週期第 ${d} 天</div></div>`
    +`<div class="card" style="margin:0"><div class="note" style="margin:0">預計下次月經</div><div style="font-weight:700;color:var(--pri);margin:2px 0">${md(next)}${toNext>0?'':''}</div><div class="note" style="margin:0">${toNext>0?'還有 '+toNext+' 天':toNext===0?'就是今天':'已過 '+(-toNext)+' 天'}</div></div>`
    +`<div class="card" style="margin:0"><div class="note" style="margin:0">預計排卵日</div><div style="font-weight:700;color:var(--pri);margin:2px 0">${md(ovd)}</div><div class="note" style="margin:0">易孕期 ${md(addD(last,ov-6))}~${md(addD(last,ov))}</div></div>`
-   +`<div class="card" style="margin:0"><div class="note" style="margin:0">平均週期 / 經期</div><div style="font-weight:700;color:var(--pri);margin:2px 0">${cl} 天 / ${pl} 天</div><div class="note" style="margin:0">${I.reg?'依最近 '+I.gaps.length+' 次':I.gaps.length?'只有 '+I.gaps.length+' 次,先參考':'還沒有足夠紀錄,先用 28 天估'}</div></div></div>`;
+   +`<div class="card" style="margin:0"><div class="note" style="margin:0">週期 / 平均經期</div><div style="font-weight:700;color:var(--pri);margin:2px 0">${cl} 天 / ${pl} 天</div><div class="note" style="margin:0">週期固定用 28 天推算</div></div></div>`;
   /* 週期條 */
   h+=`<div style="display:flex;height:14px;border-radius:6px;overflow:hidden;margin:4px 0 4px">${R.map((r,i)=>{const w=r[1]-r[0]+1;return w>0?`<div style="flex:${w};background:${PH[i].c};opacity:${!late&&i===(idx<0?4:idx)?1:.35}"></div>`:''}).join('')}</div>`;
   h+=`<div style="position:relative;height:12px;margin-bottom:6px"><div style="position:absolute;left:${Math.min(100,Math.max(0,(d-.5)/cl*100))}%;transform:translateX(-50%);color:var(--pri);font-size:12px">▲ 今天</div></div>`;
@@ -1441,7 +1446,7 @@ function homeHTML(){
   const rows=sh=>sheetRows(sh).filter(r=>!who||r['姓名']===who);
   const water=rows('飲食飲水').filter(r=>r['日期']===t).reduce((a,r)=>a+(Number(r['飲水'])||0),0);
   const medsT=rows('就診紀錄').filter(r=>medList(r).length&&medCovers(r,t)).length;
-  const symT=rows('身體狀況').filter(r=>r['日期']===t).length;
+  const symT=rows('身體狀況').filter(r=>symCovers(r,t)).length;
   const byDT=(a,b)=>((b['日期']||'')+(b['時間']||'')).localeCompare((a['日期']||'')+(a['時間']||''));
   const lv=rows('身體數值').sort(byDT)[0];
   const ls=rows('身體狀況').reverse().sort(byDT);
