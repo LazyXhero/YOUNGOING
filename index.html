@@ -697,6 +697,7 @@ function render(){
   else if(UI.tab==='settings')m.innerHTML=settingsHTML();
   else{m.innerHTML=toolbar(UI.tab);drawList(UI.tab)}
   if(window.__st){window.__st();setTimeout(window.__st,120)}
+  document.querySelectorAll('.gcs').forEach(e=>{e.scrollLeft=e.scrollWidth})
 }
 $('#who').onchange=e=>{cfg.person=e.target.value;saveCfg();render()};
 
@@ -903,7 +904,10 @@ function gcSVG(kid,kind,pts){
   const N=60,xs=[...Array(N+1)].map((_,i)=>lo+(hi-lo)*i/N),rows=xs.map(a=>gcRow(kid.sex,kind,a));
   let y0=Math.min(...rows.map(r=>r[0]),...pts.map(p=>p.y)),y1=Math.max(...rows.map(r=>r[4]),...pts.map(p=>p.y));
   const pd=(y1-y0)*.06;y0-=pd;y1+=pd;
-  const W=chartW(),H=pts.length>12?340:260,L=42,R=36,T=14,B=28,FS=12;
+  const W0=chartW(),H=260,L=42,R=36,T=34,B=28,FS=12;
+  /* 點太密時把圖拉寬(可左右滑),讓每個百分位數字都有自己的位置 */
+  let gmin=9;for(let i=1;i<pts.length;i++){const gp=pts[i].age-pts[i-1].age;if(gp>.03&&gp<gmin)gmin=gp}
+  const Wn=Math.round(Math.min(1500,Math.max(W0,L+R+(hi-lo)*(24/gmin))));const W=Wn>W0*1.08?Wn:W0;
   const sx=x=>L+(x-lo)/(hi-lo)*(W-L-R),sy=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
   let g='';
   for(let i=0;i<5;i++){const v=y0+(y1-y0)*i/4,y=sy(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${L-5}" y="${y+4}" text-anchor="end" style="fill:var(--mut)" font-size="${FS}">${nf(v)}</text>`}
@@ -917,16 +921,22 @@ function gcSVG(kid,kind,pts){
   [0,1,2,3,4].forEach(j=>{g+=`<text x="${W-R+4}" y="${sy(rows[N][j])+4}" style="fill:var(--mut)" font-size="11">${GPN[j]}</text>`});
   const col=kind==='身高'?'#ff6b81':'#4cc3ff';
   g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+sx(p.age).toFixed(1)+' '+sy(p.y).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
-  const rad=pts.length>40?2.2:pts.length>20?3:4;
-  const fs=pts.length>24?9:pts.length>12?10:11;let lastX=-99,flip=0;
+  const rad=pts.length>40?2.2:pts.length>20?3:4,fs=9;
+  /* 百分位數字:全部排在圖最上方同一列,由左到右,互相不重疊 */
+  const LB=pts.map(p=>{const t=gcLabel(gcPct(kid.sex,kind,p.age,p.y));return {t,x:sx(p.age),w:t.length*5.4+6}});
+  LB.forEach(b=>b.cx=b.x);
+  for(let i=1;i<LB.length;i++){const need=(LB[i-1].w+LB[i].w)/2;if(LB[i].cx-LB[i-1].cx<need)LB[i].cx=LB[i-1].cx+need}
+  const maxX=W-R+2;
+  if(LB.length&&LB[LB.length-1].cx>maxX){LB[LB.length-1].cx=maxX;for(let i=LB.length-2;i>=0;i--){const need=(LB[i+1].w+LB[i].w)/2;if(LB[i+1].cx-LB[i].cx<need)LB[i].cx=LB[i+1].cx-need}}
+  const ly=T-10;
   pts.forEach((p,i)=>{
-    const x=sx(p.age),y=sy(p.y),pc=gcPct(kid.sex,kind,p.age,p.y);
-    g+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="${col}" style="stroke:var(--card)" stroke-width="1"><title>${p.d} · ${gcAgeTxt(p.age)} · ${nf(p.y)} ${u} · ${gcLabel(pc)}</title></circle>`;
-    flip=(x-lastX<fs*3.2)?flip^1:0;lastX=x;   /* 太靠近時上下交錯,每個點都標出來 */
-    const ty=flip?y+rad+fs+1:y-rad-3;
-    g+=`<text x="${Math.max(L+8,Math.min(x,W-R-8))}" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${col}" style="paint-order:stroke;stroke:var(--card);stroke-width:2.5px;stroke-linejoin:round">${gcLabel(pc)}</text>`;
+    const x=sx(p.age),y=sy(p.y),b=LB[i];
+    g+=`<line x1="${x}" x2="${x}" y1="${ly+3}" y2="${y-rad}" style="stroke:${col}" stroke-opacity=".22" stroke-dasharray="2 3"/>`;
+    g+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="${col}" style="stroke:var(--card)" stroke-width="1"><title>${p.d} · ${gcAgeTxt(p.age)} · ${nf(p.y)} ${u} · ${b.t}</title></circle>`;
+    g+=`<text x="${b.cx.toFixed(1)}" y="${ly}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${col}">${b.t}</text>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:100%">${g}</svg>`;
+  const svg=`<svg viewBox="0 0 ${W} ${H}" width="${W>W0?W:'100%'}" style="display:block;${W>W0?'':'max-width:100%'}">${g}</svg>`;
+  return W>W0?`<div class="gcs" style="overflow-x:auto;-webkit-overflow-scrolling:touch">${svg}</div><div class="note" style="margin:2px 0 0">點很多,圖可以左右滑動</div>`:svg;
 }
 function growthPanels(){
   const who=cfg.person?[cfg.person]:persons();
