@@ -865,6 +865,12 @@ const GZ=[-1.8808,-1.0364,0,1.0364,1.8808];
 const GPN=['P3','P15','P50','P85','P97'];
 function gcRow(sex,kind,age){
   const A=GC.ages,T=GC[sex][kind],a=Math.max(0,Math.min(17,age));
+  if(a<=5){  /* 0-5 歲:WHO 每月數值,以實際日齡(月=30.4375 天)用三次曲線在月與月之間內插 */
+    const m=a*12,i0=Math.min(59,Math.floor(m)),t=m-i0;
+    let s=Math.max(0,Math.min(57,i0-1));
+    const w=[0,1,2,3].map(k=>{let v=1;for(let j=0;j<4;j++)if(j!==k)v*=(t+(i0-s)-j)/(k-j);return v});
+    return [0,1,2,3,4].map(c=>w.reduce((acc,wk,k)=>acc+wk*T[(s+k)*5+c],0));
+  }
   let i=0;while(i<A.length-2&&A[i+1]<=a)i++;
   const f=(a-A[i])/(A[i+1]-A[i]);
   return [0,1,2,3,4].map(j=>T[i*5+j]+(T[(i+1)*5+j]-T[i*5+j])*f);
@@ -936,7 +942,7 @@ function growthPanels(){
       return `<div style="margin:10px 0 2px;font-weight:700">${kind}(${u})</div>${gcSVG(kid,kind,pts)}<div class="note" style="margin-top:4px"><b style="color:var(--ink)">${kind}最新 ${nf(l.y)} ${u}</b>(${md(l.d)},${gcAgeTxt(l.age)})→ 約 <b style="color:var(--pri)">${pc<3?'低於第 3':pc>97?'高於第 97':'第 '+Math.round(pc)} 百分位</b>${zone?',':''}${zone}</div>`;
     }).join('');
     if(!parts)return;
-    h+=panel('vitals',`成長曲線:${esc(name)}(${gcAgeTxt(kid.age)})`,'',`${parts}<div class="note">百分位的意思:100 個同年齡同性別的孩子裡,有幾個比他矮(輕)。P3 ~ P97 是國健署定義的一般範圍,P50 是中間值。曲線沿著同一條線穩定長大,比單次數字更重要。數字僅供參考,有疑慮請問醫師。資料來源:0-5 歲用 WHO 兒童生長標準的每月數值(國民健康署兒童生長曲線 0-5 歲就是這一套),5-7 歲、7 歲以後用國民健康署原始數據(7 歲後為台灣資料),只到 17 歲。</div>`);
+    h+=panel('vitals',`成長曲線:${esc(name)}(${gcAgeTxt(kid.age)})`,'',`${parts}<div class="note">百分位的意思:100 個同年齡同性別的孩子裡,有幾個比他矮(輕)。P3 ~ P97 是國健署定義的一般範圍,P50 是中間值。曲線沿著同一條線穩定長大,比單次數字更重要。數字僅供參考,有疑慮請問醫師。資料來源:0-5 歲用 WHO 兒童生長標準的每月數值(國民健康署兒童生長曲線 0-5 歲就是這一套),5-7 歲、7 歲以後用國民健康署原始數據(7 歲後為台灣資料),只到 17 歲。${kid.age>=6.5?'<br>7 歲以後的曲線是國健署舊版兒童生長曲線的原始數據,國健署新版對 7-18 歲另外提供 BMI 建議值表,所以這個年齡的百分位當作「在同齡孩子中排第幾」的參考就好。':''}</div>`);
   });
   return h;
 }
