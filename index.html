@@ -781,6 +781,7 @@ function cardHTML(key,r,tagged){
       if(f.t==='text'||f.t==='area')blk.push(`<div class="blk"><i>${L2(f.k)}</i><div class="bt"><span class="tx">${esc(v)}</span></div></div>`);
       else kv.push(`<span class="kv"><i>${L2(f.k)}</i>${esc(v)}${f.u?' '+f.u:''}</span>`);
     }
+    if(key==='vitals')kv.push(...gcKv(r));
     if(medList(r).length)kv.push(`<span class="kv"><i>用藥期間</i>${medDays(r)>1?`${md(r['日期'])} – ${md(medEnd(r))} · ${medDays(r)} 天`:'1 天'}</span>`);
     body=(kv.length?`<div class="kvs">${kv.join('')}</div>`:'')+(blk.length?`<div class="blks">${blk.join('')}</div>`:'')+(r['備註']?`<div class="note">${esc(r['備註'])}</div>`:'');
   }
@@ -858,6 +859,88 @@ function barSVG(cells,unit){
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img">${g}</svg>`;
 }
 const VM=[['體重',['體重']],['BMI',['BMI']],['體脂率',['體脂率']],['體溫',['體溫']],['血壓',['收縮壓','舒張壓']],['脈搏',['脈搏']],['腰圍',['腰圍']],['身高',['身高']],['胸圍',['胸圍']],['臀圍',['臀圍']],['右眼視力',['右眼視力']],['左眼視力',['左眼視力']]];
+const GC={ages:[0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],男:{身高:[46.3, 47.9, 49.9, 51.8, 53.4, 63.6, 65.4, 67.6, 69.8, 71.6, 71.3, 73.3, 75.7, 78.2, 80.2, 77.2, 79.5, 82.3, 85.1, 87.3, 82.1, 84.6, 87.8, 91.0, 93.6, 85.5, 88.4, 91.9, 95.5, 98.3, 89.1, 92.2, 96.1, 99.9, 103.1, 92.4, 95.7, 99.9, 104.0, 107.3, 95.4, 99.0, 103.5, 107.7, 111.2, 98.4, 102.1, 106.7, 111.2, 115.0, 101.2, 105.2, 110.0, 114.8, 118.7, 103.9, 107.9, 112.8, 117.7, 121.8, 106.5, 110.5, 115.6, 120.6, 124.9, 109.2, 113.2, 118.4, 123.6, 128.1, 111.8, 115.8, 121.2, 126.5, 131.2, 117.0, 121.3, 126.8, 132.2, 137.2, 121.8, 126.0, 131.8, 137.5, 142.5, 126.0, 130.5, 136.5, 142.8, 148.3, 130.5, 135.6, 142.0, 149.4, 156.1, 135.6, 141.1, 148.8, 157.1, 164.4, 141.9, 148.5, 156.9, 164.9, 171.0, 149.3, 156.3, 163.7, 170.8, 176.0, 155.5, 161.3, 167.6, 173.9, 179.0, 159.3, 164.0, 170.0, 175.8, 180.5, 160.9, 165.5, 171.5, 176.8, 181.5],體重:[2.5, 2.9, 3.3, 3.9, 4.3, 6.4, 7.1, 7.9, 8.9, 9.7, 7.8, 8.6, 9.6, 10.8, 11.8, 8.9, 9.7, 10.9, 12.3, 13.5, 9.8, 10.8, 12.2, 13.7, 15.1, 10.7, 11.8, 13.3, 15.0, 16.6, 11.4, 12.7, 14.3, 16.3, 18.0, 12.2, 13.5, 15.3, 17.5, 19.4, 12.9, 14.3, 16.3, 18.7, 20.9, 13.6, 15.2, 17.3, 19.9, 22.3, 14.3, 16.0, 18.3, 21.1, 23.8, 15.3, 17.1, 19.6, 22.9, 26.5, 16.3, 18.2, 20.9, 24.7, 29.2, 17.4, 19.3, 22.3, 26.4, 32.0, 18.4, 20.4, 23.6, 28.2, 34.7, 20.3, 22.7, 26.3, 32.2, 40.2, 22.1, 24.8, 28.8, 35.7, 44.3, 24.0, 26.9, 31.5, 39.4, 48.6, 26.3, 29.6, 35.3, 44.7, 54.8, 29.3, 33.1, 40.3, 50.4, 61.5, 32.8, 38.0, 46.5, 56.8, 68.5, 38.0, 44.0, 52.5, 62.7, 74.3, 43.0, 49.0, 56.5, 66.5, 77.6, 46.8, 52.0, 59.0, 69.0, 79.3, 49.3, 54.0, 61.0, 70.0, 80.0]},女:{身高:[45.6, 47.2, 49.1, 51.1, 52.7, 61.5, 63.4, 65.7, 68.1, 70.0, 69.2, 71.3, 74.0, 76.7, 78.9, 75.2, 77.7, 80.7, 83.7, 86.2, 80.3, 83.1, 86.4, 89.8, 92.5, 84.0, 87.0, 90.7, 94.3, 97.3, 87.9, 91.1, 95.1, 99.0, 102.2, 91.4, 94.8, 99.0, 103.3, 106.7, 94.6, 98.3, 102.7, 107.2, 110.8, 97.6, 101.5, 106.2, 110.9, 114.7, 100.5, 104.5, 109.4, 114.4, 118.4, 103.0, 107.1, 112.1, 117.1, 121.3, 105.5, 109.7, 114.8, 119.9, 124.2, 108.1, 112.3, 117.6, 122.6, 127.2, 110.6, 114.9, 120.3, 125.4, 130.1, 115.7, 120.3, 125.8, 131.3, 136.5, 120.7, 125.5, 131.3, 137.8, 143.5, 125.8, 131.0, 137.5, 144.8, 150.8, 131.8, 137.5, 144.5, 151.8, 157.3, 137.9, 143.8, 150.5, 157.0, 161.8, 143.2, 148.5, 154.5, 160.3, 164.8, 146.8, 151.3, 156.8, 162.3, 167.0, 148.5, 152.5, 157.9, 163.5, 168.2, 149.5, 153.5, 158.7, 164.2, 168.8, 150.0, 154.0, 159.3, 164.7, 169.0],體重:[2.4, 2.8, 3.2, 3.7, 4.2, 5.8, 6.4, 7.3, 8.3, 9.2, 7.1, 7.9, 8.9, 10.2, 11.3, 8.2, 9.0, 10.2, 11.6, 13.0, 9.2, 10.1, 11.5, 13.1, 14.6, 10.1, 11.2, 12.7, 14.5, 16.2, 11.0, 12.1, 13.9, 15.9, 17.8, 11.8, 13.1, 15.0, 17.3, 19.5, 12.5, 14.0, 16.1, 18.6, 21.1, 13.2, 14.8, 17.2, 20.0, 22.8, 14.0, 15.7, 18.2, 21.3, 24.4, 14.9, 16.7, 19.4, 22.7, 26.5, 15.9, 17.7, 20.5, 24.2, 28.6, 16.8, 18.6, 21.7, 25.6, 30.8, 17.8, 19.6, 22.8, 27.1, 32.9, 19.6, 21.8, 25.4, 30.8, 37.8, 21.5, 24.0, 28.2, 35.0, 42.8, 23.8, 26.6, 31.8, 39.8, 47.3, 26.5, 30.3, 36.9, 45.5, 52.7, 29.8, 34.8, 41.7, 50.1, 57.8, 33.5, 38.7, 45.4, 53.5, 61.2, 37.1, 41.7, 48.1, 56.0, 63.9, 39.3, 43.8, 49.6, 57.5, 65.5, 40.5, 44.8, 50.5, 58.0, 66.2, 41.5, 45.2, 51.0, 58.0, 66.7]}};
+/* ============ 兒童成長曲線:國健署「兒童生長曲線」原始數據(0-5歲 WHO、5-7歲銜接、7歲後台灣資料;P3 P15 P50 P85 P97) ============ */
+const GZ=[-1.8808,-1.0364,0,1.0364,1.8808];
+const GPN=['P3','P15','P50','P85','P97'];
+function gcRow(sex,kind,age){
+  const A=GC.ages,T=GC[sex][kind],a=Math.max(0,Math.min(17,age));
+  let i=0;while(i<A.length-2&&A[i+1]<=a)i++;
+  const f=(a-A[i])/(A[i+1]-A[i]);
+  return [0,1,2,3,4].map(j=>T[i*5+j]+(T[(i+1)*5+j]-T[i*5+j])*f);
+}
+function erf(x){const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y}
+const normCdf=z=>.5*(1+erf(z/Math.SQRT2));
+function gcPct(sex,kind,age,v){
+  const r=gcRow(sex,kind,age);let z;
+  if(v<=r[0])z=GZ[0]+(v-r[0])*(GZ[1]-GZ[0])/(r[1]-r[0]);
+  else if(v>=r[4])z=GZ[4]+(v-r[4])*(GZ[4]-GZ[3])/(r[4]-r[3]);
+  else{let i=0;while(i<3&&v>r[i+1])i++;z=GZ[i]+(v-r[i])/(r[i+1]-r[i])*(GZ[i+1]-GZ[i])}
+  z=Math.max(-3.5,Math.min(3.5,z));return normCdf(z)*100;
+}
+const gcLabel=p=>p<3?'低於P3':p>97?'高於P97':'P'+Math.max(3,Math.min(97,Math.round(p)));
+const gcAge=(birth,d)=>(Date.parse(d+'T00:00:00Z')-Date.parse(birth+'T00:00:00Z'))/31557600000;
+const gcAgeTxt=a=>{const m=Math.round(a*12);return m<24?m+' 個月':Math.floor(m/12)+' 歲'+(m%12?' '+m%12+' 個月':'')};
+function gcKid(name){
+  const per=(DB['人員']||[]).find(x=>x['姓名']===name);
+  if(!per||!per['生日']||(per['性別']!=='男'&&per['性別']!=='女'))return null;
+  const a=gcAge(String(per['生日']).slice(0,10),TODAY());
+  return a>=0&&a<18?{sex:per['性別'],birth:String(per['生日']).slice(0,10),age:a}:null;
+}
+function gcSeries(name,kid,kind){
+  return (DB['身體數值']||[]).filter(r=>r['姓名']===name&&r['日期']&&numOf(r[kind])!==null).map(r=>{const age=gcAge(kid.birth,String(r['日期']).slice(0,10));return {age,y:numOf(r[kind]),d:String(r['日期']).slice(0,10)}}).filter(p=>p.age>=0&&p.age<18).sort((a,b)=>a.age-b.age||a.d.localeCompare(b.d));
+}
+function gcSVG(kid,kind,pts){
+  const u=kind==='身高'?'cm':'kg';
+  let lo=Math.max(0,Math.min(...pts.map(p=>p.age))-1),hi=Math.min(17,Math.max(...pts.map(p=>p.age))+1);
+  while(hi-lo<3){if(lo>0)lo=Math.max(0,lo-.5);if(hi-lo<3&&hi<17)hi=Math.min(17,hi+.5);if(lo===0&&hi===17)break}
+  const N=60,xs=[...Array(N+1)].map((_,i)=>lo+(hi-lo)*i/N),rows=xs.map(a=>gcRow(kid.sex,kind,a));
+  let y0=Math.min(...rows.map(r=>r[0]),...pts.map(p=>p.y)),y1=Math.max(...rows.map(r=>r[4]),...pts.map(p=>p.y));
+  const pd=(y1-y0)*.06;y0-=pd;y1+=pd;
+  const W=chartW(),H=260,L=42,R=36,T=14,B=28,FS=12;
+  const sx=x=>L+(x-lo)/(hi-lo)*(W-L-R),sy=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
+  let g='';
+  for(let i=0;i<5;i++){const v=y0+(y1-y0)*i/4,y=sy(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${L-5}" y="${y+4}" text-anchor="end" style="fill:var(--mut)" font-size="${FS}">${nf(v)}</text>`}
+  const st=(hi-lo)>9?2:1;
+  for(let a=Math.ceil(lo);a<=hi;a+=1){if(a%st)continue;g+=`<text x="${sx(a)}" y="${H-8}" text-anchor="middle" style="fill:var(--mut)" font-size="${FS}">${a}歲</text>`}
+  const line=j=>xs.map((a,i)=>(i?'L':'M')+sx(a).toFixed(1)+' '+sy(rows[i][j]).toFixed(1)).join('');
+  const band=(a,b)=>line(a)+xs.map((x,i)=>'L'+sx(xs[N-i]).toFixed(1)+' '+sy(rows[N-i][b]).toFixed(1)).join('')+'Z';
+  g+=`<path d="${band(0,4)}" style="fill:var(--pri);opacity:.07"/><path d="${band(1,3)}" style="fill:var(--pri);opacity:.10"/>`;
+  [0,1,3,4].forEach(j=>{g+=`<path d="${line(j)}" fill="none" style="stroke:var(--pri)" stroke-width="1" ${j===0||j===4?'stroke-dasharray="4 3"':''} opacity=".6"/>`});
+  g+=`<path d="${line(2)}" fill="none" style="stroke:var(--pri)" stroke-width="1.8"/>`;
+  [0,1,2,3,4].forEach(j=>{g+=`<text x="${W-R+4}" y="${sy(rows[N][j])+4}" style="fill:var(--mut)" font-size="11">${GPN[j]}</text>`});
+  const col=kind==='身高'?'#ff6b81':'#4cc3ff';
+  g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+sx(p.age).toFixed(1)+' '+sy(p.y).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
+  const rad=pts.length>40?2.2:pts.length>20?3:4;let lastX=-99;
+  pts.forEach((p,i)=>{
+    const x=sx(p.age),y=sy(p.y),pc=gcPct(kid.sex,kind,p.age,p.y);
+    g+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="${col}" style="stroke:var(--card)" stroke-width="1"><title>${p.d} · ${gcAgeTxt(p.age)} · ${nf(p.y)} ${u} · ${gcLabel(pc)}</title></circle>`;
+    if(x-lastX>=40||i===pts.length-1){
+      if(i===pts.length-1&&x-lastX<40&&lastX>0)g=g;
+      g+=`<text x="${Math.min(x,W-R-10)}" y="${y-8}" text-anchor="middle" font-size="${FS}" font-weight="700" fill="${col}">${gcLabel(pc)}</text>`;lastX=x;
+    }
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:100%">${g}</svg>`;
+}
+function growthPanels(){
+  const who=cfg.person?[cfg.person]:persons();
+  let h='';
+  who.forEach(name=>{
+    const kid=gcKid(name);if(!kid)return;
+    const parts=['身高','體重'].map(kind=>{
+      const pts=gcSeries(name,kid,kind);if(!pts.length)return '';
+      const l=pts[pts.length-1],pc=gcPct(kid.sex,kind,l.age,l.y),r=gcRow(kid.sex,kind,l.age);
+      let k=0;while(k<4&&l.y>=r[k+1])k++;
+      const zone=pc<3?'比 P3 還低':pc>97?'比 P97 還高':l.y<r[0]?'':`落在 ${GPN[k]} ~ ${GPN[k+1]} 之間`;
+      const u=kind==='身高'?'cm':'kg';
+      return `<div style="margin:10px 0 2px;font-weight:700">${kind}(${u})</div>${gcSVG(kid,kind,pts)}<div class="note" style="margin-top:4px"><b style="color:var(--ink)">${kind}最新 ${nf(l.y)} ${u}</b>(${md(l.d)},${gcAgeTxt(l.age)})→ 約 <b style="color:var(--pri)">${pc<3?'低於第 3':pc>97?'高於第 97':'第 '+Math.round(pc)} 百分位</b>${zone?',':''}${zone}</div>`;
+    }).join('');
+    if(!parts)return;
+    h+=panel('vitals',`成長曲線:${esc(name)}(${gcAgeTxt(kid.age)})`,'',`${parts}<div class="note">百分位的意思:100 個同年齡同性別的孩子裡,有幾個比他矮(輕)。P3 ~ P97 是國健署定義的一般範圍,P50 是中間值。曲線沿著同一條線穩定長大,比單次數字更重要。數字僅供參考,有疑慮請問醫師。資料來源:國民健康署「兒童生長曲線」原始數據(0-5 歲 WHO、5-7 歲銜接、7 歲後台灣資料),只到 17 歲。</div>`);
+  });
+  return h;
+}
+const gcKv=r=>{const kid=gcKid(r['姓名']);if(!kid||!r['日期'])return [];const a=gcAge(kid.birth,String(r['日期']).slice(0,10));if(a<0||a>=18)return [];return ['身高','體重'].filter(k=>numOf(r[k])!==null).map(k=>`<span class="kv"><i>${k}百分位</i>${gcLabel(gcPct(kid.sex,k,a,numOf(r[k])))}</span>`)};
 function vitalsChart(rows,f){
   const avail=VM.filter(m=>rows.some(r=>m[1].some(k=>numOf(r[k])!==null)));
   if(!avail.length)return '';
@@ -907,7 +990,7 @@ function barPanel(key,title,rows,f,o){
 }
 function chartHTML(key,rows){
   const f=UI.f[key]||(UI.f[key]={});
-  if(key==='vitals')return vitalsChart(rows,f);
+  if(key==='vitals')return vitalsChart(rows,f)+growthPanels();
   if(key==='diet'){const C=(t,k,u,un)=>barPanel(key,t,rows,f,{val:r=>numOf(r[k]),grp:r=>r['姓名'],gcol:(n,i)=>PAL[i%PAL.length],unit:un,avg:1,stat:(a,d,g)=>g===1?`平均 ${nf(a/d)} ${u}/天(有記錄的 ${d} 天)`:`區間合計 ${nf(a)} ${u}`});
     return C('每日飲水 ml','飲水','ml',' ml')+C('每日睡眠時數','睡眠時數','小時',' 小時')+C('每日運動分鐘','運動分鐘','分鐘',' 分')}
   if(key==='symptoms')return barPanel(key,'每日症狀紀錄數',expandSym(rows),f,{val:()=>1,grp:r=>bigsOf(r),gcol:n=>pcol(n),unit:' 筆',alwaysLegend:1,top:r=>String(r['症狀']||'').split('、').filter(Boolean).map(e=>parseSym(e)[0]),stat:(t,d)=>`區間共 ${t} 筆(連續幾天的,每天各算一筆),${d} 天有症狀`});
