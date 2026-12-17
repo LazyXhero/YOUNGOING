@@ -903,7 +903,7 @@ function gcSVG(kid,kind,pts){
   const N=60,xs=[...Array(N+1)].map((_,i)=>lo+(hi-lo)*i/N),rows=xs.map(a=>gcRow(kid.sex,kind,a));
   let y0=Math.min(...rows.map(r=>r[0]),...pts.map(p=>p.y)),y1=Math.max(...rows.map(r=>r[4]),...pts.map(p=>p.y));
   const pd=(y1-y0)*.06;y0-=pd;y1+=pd;
-  const W=chartW(),H=260,L=42,R=36,T=14,B=28,FS=12;
+  const W=chartW(),H=pts.length>12?340:260,L=42,R=36,T=14,B=28,FS=12;
   const sx=x=>L+(x-lo)/(hi-lo)*(W-L-R),sy=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
   let g='';
   for(let i=0;i<5;i++){const v=y0+(y1-y0)*i/4,y=sy(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${L-5}" y="${y+4}" text-anchor="end" style="fill:var(--mut)" font-size="${FS}">${nf(v)}</text>`}
@@ -917,14 +917,14 @@ function gcSVG(kid,kind,pts){
   [0,1,2,3,4].forEach(j=>{g+=`<text x="${W-R+4}" y="${sy(rows[N][j])+4}" style="fill:var(--mut)" font-size="11">${GPN[j]}</text>`});
   const col=kind==='身高'?'#ff6b81':'#4cc3ff';
   g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+sx(p.age).toFixed(1)+' '+sy(p.y).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
-  const rad=pts.length>40?2.2:pts.length>20?3:4;let lastX=-99;
+  const rad=pts.length>40?2.2:pts.length>20?3:4;
+  const fs=pts.length>24?9:pts.length>12?10:11;let lastX=-99,flip=0;
   pts.forEach((p,i)=>{
     const x=sx(p.age),y=sy(p.y),pc=gcPct(kid.sex,kind,p.age,p.y);
     g+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="${col}" style="stroke:var(--card)" stroke-width="1"><title>${p.d} · ${gcAgeTxt(p.age)} · ${nf(p.y)} ${u} · ${gcLabel(pc)}</title></circle>`;
-    if(x-lastX>=40||i===pts.length-1){
-      if(i===pts.length-1&&x-lastX<40&&lastX>0)g=g;
-      g+=`<text x="${Math.min(x,W-R-10)}" y="${y-8}" text-anchor="middle" font-size="${FS}" font-weight="700" fill="${col}">${gcLabel(pc)}</text>`;lastX=x;
-    }
+    flip=(x-lastX<fs*3.2)?flip^1:0;lastX=x;   /* 太靠近時上下交錯,每個點都標出來 */
+    const ty=flip?y+rad+fs+1:y-rad-3;
+    g+=`<text x="${Math.max(L+8,Math.min(x,W-R-8))}" y="${ty}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${col}" style="paint-order:stroke;stroke:var(--card);stroke-width:2.5px;stroke-linejoin:round">${gcLabel(pc)}</text>`;
   });
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:100%">${g}</svg>`;
 }
