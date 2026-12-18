@@ -971,14 +971,16 @@ function gcVel(kid,prev,cur){
   const dh=cur.y-prev.y,vel=dh/(days/365.25),mon=Math.round(days/30.4375),midAge=(prev.age+cur.age)/2;
   let flag='',note='';
   const puberty=kid.sex==='女'?midAge>=9:midAge>=11;
-  if(midAge<2)note='';
+  if(midAge<2)note='';   /* 2 歲以下長得快又不穩,只顯示每月幾公分 */
   else if(days<120)note='間隔短,僅供參考';
+  else if(days>800)note='間隔太久,不判斷';
   else if(puberty)note='青春期不判斷';
   else{
-    const lo=midAge<4?5.5:midAge<6?5:(kid.sex==='男'?4:4.5),hi=midAge<3?10:midAge<4?10:midAge<6?8:6.5;
+    const lo=midAge<4?5.5:midAge<6?5:4,hi=midAge<3?10:midAge<4?10:midAge<6?8:6.5;
     if(vel>hi)flag='偏快';else if(vel<lo)flag='偏慢';else flag='正常';
   }
-  const txt=`${dh>=0?'+':''}${dh.toFixed(1)} cm / ${mon} 月(${vel.toFixed(1)} cm/年${flag?',':''}${flag}${note?(flag?'':',')+note:''})`;
+  const rate=midAge<2?`${(dh/(days/30.4375)).toFixed(1)} cm/月`:`${vel.toFixed(1)} cm/年`;
+  const txt=`${dh>=0?'+':''}${dh.toFixed(1)} cm / ${mon} 月(${rate}${flag?',':''}${flag}${note?(flag?'':',')+note:''})`;
   return {txt,bad:flag==='偏快'||flag==='偏慢'};
 }
 function gcTable(name,kid){
@@ -1011,7 +1013,7 @@ function growthPanels(){
         chart:`<div style="margin:10px 0 2px;font-weight:700">${kind}(${u}) <span class="note" style="font-weight:400">點圖放大</span></div><div class="gcw" data-act="gcz" data-n="${esc(name)}" data-k="${kind}" style="cursor:zoom-in">${c.svg}</div>${c.hid}`};
     }).filter(Boolean);
     const open=UI.gco&&UI.gco[name]!==undefined?UI.gco[name]===1:kids.length===1;
-    h+=panel('vitals',`成長曲線:${esc(name)}(${gcAgeTxt(kid.age)})`,'',`${parts.map(x=>x.sum).join('')}<details class="gcd" data-n="${esc(name)}" ontoggle="gcT(this)" ${open?'open':''}><summary>${open?'收合':'展開'}成長曲線圖和紀錄表</summary>${parts.map(x=>x.chart).join('')}<div style="margin:12px 0 4px;font-weight:700">生長紀錄</div>${gcTable(name,kid)}<div class="note" style="margin-top:10px;line-height:1.7"><b>來源</b>:0-5 歲 WHO 兒童生長標準;5 歲起國民健康署兒童生長曲線原始數據${kid.age>=6.5?'(7 歲後為舊版,僅供排名參考)':''}。百分位:100 個同齡同性別的孩子裡,有幾個比他矮(輕),P3 ~ P97 為一般範圍。<br><b>標準成長年速率</b>(cm/年,低於下限偏慢、高於上限偏快):2-4 歲 5.5 ~ 10;4-6 歲 5 ~ 8;6 歲到青春期 男 4 ~ 6.5、女 4.5 ~ 6.5。2 歲以下、青春期、間隔不到 4 個月不判斷。參考美國家庭醫師學會期刊 2015 與美國小兒內分泌醫學會,國健署沒有公布年速率標準。僅供參考,有疑慮請問醫師。</div></details>`);
+    h+=panel('vitals',`成長曲線:${esc(name)}(${gcAgeTxt(kid.age)})`,'',`${parts.map(x=>x.sum).join('')}<details class="gcd" data-n="${esc(name)}" ontoggle="gcT(this)" ${open?'open':''}><summary>${open?'收合':'展開'}成長曲線圖和紀錄表</summary>${parts.map(x=>x.chart).join('')}<div style="margin:12px 0 4px;font-weight:700">生長紀錄</div>${gcTable(name,kid)}<div class="note" style="margin-top:10px;line-height:1.8">曲線標準來源 : WHO 兒童生長標準${kid.age>=5?'(5 歲起為國民健康署原始數據'+(kid.age>=6.5?',7 歲後為舊版,僅供排名參考':'')+')':''}<br>標準成長年速率 : 美國小兒內分泌醫學會<br>2-4 歲_5.5 ~ 10cm/年<br>4-6 歲_5 ~ 8cm/年<br>6 歲到青春期_4 ~ 6.5cm/年<br>2 歲以下只看每月幾公分;青春期、間隔不到 4 個月或超過 2 年不判斷。僅供參考。</div></details>`);
   });
   return h;
 }
