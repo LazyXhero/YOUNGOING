@@ -380,15 +380,28 @@ function toothHint(c){
   if(st==='乳牙'&&AGE_BABY[t]){const a=AGE_BABY[t][pi];return `${pos}${t}:乳牙大約 ${a[0]} 長出,大約 ${a[1]} 脫落,之後長恆牙`}
   return '';
 }
+function toothPath(nm,w,h){
+  /* 牙冠形狀:圓潤的牙齒外型,下緣(咬合面)依種類略有不同;下排牙會整個翻過來 */
+  const a=w/2,t=-h/2,u=h/2,cr=Math.min(5,w*.32),f=n=>n.toFixed(1);
+  const top=`M${f(-a*.72)} ${f(t+1)} Q0 ${f(t-3)} ${f(a*.72)} ${f(t+1)} Q${f(a)} ${f(t+3)} ${f(a)} ${f(t+h*.42)} L${f(a)} ${f(u-cr)}`;
+  const side=`L${f(-a)} ${f(u-cr)} L${f(-a)} ${f(t+h*.42)} Q${f(-a)} ${f(t+3)} ${f(-a*.72)} ${f(t+1)} Z`;
+  let bot;
+  if(/犬齒/.test(nm))bot=`Q${f(a)} ${f(u-1)} 0 ${f(u+1.5)} Q${f(-a)} ${f(u-1)} ${f(-a)} ${f(u-cr)}`;
+  else if(/大臼齒|第二乳臼齒|智齒/.test(nm))bot=`Q${f(a)} ${f(u)} ${f(a-cr)} ${f(u)} L${f(a*.4)} ${f(u)} Q${f(a*.2)} ${f(u-3.5)} 0 ${f(u-3.5)} Q${f(-a*.2)} ${f(u-3.5)} ${f(-a*.4)} ${f(u)} L${f(-a+cr)} ${f(u)} Q${f(-a)} ${f(u)} ${f(-a)} ${f(u-cr)}`;
+  else if(/小臼齒|乳臼齒/.test(nm))bot=`Q${f(a)} ${f(u)} ${f(a-cr)} ${f(u)} L${f(a*.25)} ${f(u)} Q0 ${f(u-3)} ${f(-a*.25)} ${f(u)} L${f(-a+cr)} ${f(u)} Q${f(-a)} ${f(u)} ${f(-a)} ${f(u-cr)}`;
+  else bot=`Q${f(a)} ${f(u)} ${f(a-cr)} ${f(u)} L${f(-a+cr)} ${f(u)} Q${f(-a)} ${f(u)} ${f(-a)} ${f(u-cr)}`;
+  return top+' '+bot+' '+side;
+}
 function toothPanel(c,mode,ro){
   const perm=mode==='恆牙',names=perm?T_PERM:T_BABY;
   const ws=perm?[13,11,12,13,13,18,18,17]:[18,15,18,24,27];
   const hs=perm?[17,17,19,20,20,23,23,22]:[22,22,24,28,30];
   const TC=perm?['#d4b483','#ffb347','#ff6b81','#5eead4','#4cc3ff','#5b9dff','#b78cff','#c084fc']:['#d4b483','#ffb347','#ff6b81','#4cc3ff','#5b9dff'];
+  const anySel=!!(c&&c[2]&&c[3]&&c[1]===mode);
   const xs=[];let acc=0;ws.forEach(w=>{xs.push(acc+w/2);acc+=w+2});
   const k=88/(xs[xs.length-1]*xs[xs.length-1]);
   let g=`<text x="180" y="16" text-anchor="middle" fill="#d4b483" font-weight="700" font-size="13">上面</text><text x="180" y="330" text-anchor="middle" fill="#d4b483" font-weight="700" font-size="13">下面</text><text x="12" y="172" fill="#8d8a84" font-size="12">受檢者的右</text><text x="348" y="172" text-anchor="end" fill="#8d8a84" font-size="12">受檢者的左</text><text x="180" y="176" text-anchor="middle" fill="#6a6862" font-size="11">(面對受檢者看)</text>`;
-  const arch=(up)=>{let d='';for(let t=-1;t<=1.001;t+=.1){const X=t*xs[xs.length-1]+ (t<0?-8:8)*Math.abs(t),Y=up?(48+k*Math.pow(t*xs[xs.length-1],2)):(292-k*Math.pow(t*xs[xs.length-1],2));d+=(d?'L':'M')+(180+X).toFixed(1)+' '+Y.toFixed(1)}return `<path d="${d}" fill="none" stroke="#d4b483" stroke-opacity=".22" stroke-width="${Math.round(xs[xs.length-1]*.32)}" stroke-linecap="round"/>`};
+  const arch=(up)=>{let d='';for(let t=-1;t<=1.001;t+=.1){const X=t*xs[xs.length-1]+ (t<0?-8:8)*Math.abs(t),Y=up?(48+k*Math.pow(t*xs[xs.length-1],2)):(292-k*Math.pow(t*xs[xs.length-1],2));d+=(d?'L':'M')+(180+X).toFixed(1)+' '+Y.toFixed(1)}return `<path d="${d}" fill="none" stroke="#d4b483" stroke-opacity=".28" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round" transform="translate(0 ${up?-16:16})"/>`};
   g=`<line x1="180" y1="24" x2="180" y2="318" stroke="#d4b483" stroke-opacity=".35" stroke-dasharray="3 5"/><line x1="40" y1="170" x2="320" y2="170" stroke="#d4b483" stroke-opacity=".2" stroke-dasharray="3 5"/>`+arch(true)+arch(false)+g;
   ['上面','下面'].forEach(pos=>{
     const up=pos==='上面';
@@ -399,7 +412,7 @@ function toothPanel(c,mode,ro){
         const sd=side<0?'右':'左';
         const on=c[0]===pos&&c[1]===mode&&c[2]===nm&&c[3]===sd;
         const col=TC[i];
-        g+=`<g data-tt="1" data-pos="${pos}" data-st="${mode}" data-name="${nm}" data-side="${sd}" style="cursor:pointer"><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${th.toFixed(1)})"><rect x="${(-ws[i]/2).toFixed(1)}" y="${(-hs[i]/2).toFixed(1)}" width="${ws[i]}" height="${hs[i]}" rx="${Math.min(ws[i],hs[i])*.42}" fill="${col}" fill-opacity="${on?1:.16}" stroke="${on?'#fff':col}" stroke-opacity="${on?1:.85}" stroke-width="${on?2.6:1.4}"><title>${pos}${sd}${nm}</title></rect><rect x="${(-ws[i]/2+2.5).toFixed(1)}" y="${(-hs[i]/2+2.5).toFixed(1)}" width="${(ws[i]*.32).toFixed(1)}" height="${(hs[i]*.4).toFixed(1)}" rx="2" fill="#fff" fill-opacity="${on?.35:.18}" pointer-events="none"/></g><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" fill="${on?'#14110c':'currentColor'}" font-size="10.5" font-weight="700" pointer-events="none">${i+1}</text></g>`;
+        g+=`<g data-tt="1" data-pos="${pos}" data-st="${mode}" data-name="${nm}" data-side="${sd}" style="cursor:pointer"><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${th.toFixed(1)}) scale(1 ${up?1:-1})"><path d="${toothPath(nm,ws[i],hs[i])}" fill="white" stroke="${col}" stroke-width="${on?(THEME=='light'?2.1:2.6):1.3}" stroke-linejoin="round" transform="scale(${on?1.3:1})"><title>${pos}${sd}${nm}</title></path>${on&&THEME==='light'?`<path d="${toothPath(nm,ws[i],hs[i])}" transform="scale(1.3)" fill="${col}" fill-opacity=".2" stroke="none"/>`:''}</g><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" fill="#14110c" font-size="10.5" font-weight="700" pointer-events="none">${i+1}</text></g>`;
       });
     });
   });
