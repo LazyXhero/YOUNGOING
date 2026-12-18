@@ -281,6 +281,7 @@ html[data-theme=light] .tbg .chip.on{color:#fffdf8}
 .prs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:6px;max-width:820px}
 .pr{padding:4px 10px;margin:0;gap:6px}
 .pr .btn.sm{padding:3px 9px;font-size:12px}
+.gct{width:100%;border-collapse:collapse;font-size:12px}.gct th.nw{white-space:nowrap}.gct th{color:var(--mut);font-weight:600;text-align:left;padding:5px 4px;border-bottom:1px solid var(--line);line-height:1.3}.gct td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}.gct .nw{white-space:nowrap}.gcr{color:#e5484d;font-weight:700}.gctw{margin:0 -4px}
 .gcd>summary{cursor:pointer;color:var(--pri);font-weight:700;padding:8px 0;list-style:none}.gcd>summary::-webkit-details-marker{display:none}.gcd>summary::before{content:'▸ '}.gcd[open]>summary::before{content:'▾ '}
 </style>
 </head>
@@ -647,12 +648,15 @@ async function pull(silent,light){
   try{
     if(!light){const i=await api('POST',{action:'init',headers:HEADERS()});if(!i.ok)throw new Error(i.error)}
     const r=await api('GET',{action:'all'});if(!r.ok)throw new Error(r.error);
-    DB=r.data;Object.values(SEC).forEach(s=>{DB[s.sheet]=DB[s.sheet]||[]});
+    const oldS=light?JSON.stringify(DB):'';DB=r.data;Object.values(SEC).forEach(s=>{DB[s.sheet]=DB[s.sheet]||[]});
     if(!(DB['選項']||[]).length){try{const rows=defaultRows();const z=await api('POST',{action:'initOptions',rows:rows.map(x=>[x['大項'],x['細項'],x['症狀'],x['選項']])});if(z&&z.ok)DB['選項']=rows}catch(e){}}
     SV('hr_db',DB);applyOptions();
     if(!light)ckMetaSync();
     if(!silent)toast('已從 Sheet 載入');
-    const ae=document.activeElement;if(!light||($('#modal').hidden&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))))render();return true;
+    const ae=document.activeElement;
+    if(!light)render();
+    else if(oldS!==JSON.stringify(DB)&&$('#modal').hidden&&!$('#gcov')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){const y=window.scrollY;render();window.scrollTo(0,y)}   /* 背景同步:資料沒變就不重畫;有變也停在原本的位置 */
+    return true;
   }catch(e){lastErr=e.message;badge();if(!silent)toast('讀取失敗:'+e.message);return false}
 }
 let ckSent=false;
@@ -698,7 +702,6 @@ function render(){
   else if(UI.tab==='settings')m.innerHTML=settingsHTML();
   else{m.innerHTML=toolbar(UI.tab);drawList(UI.tab)}
   if(window.__st){window.__st();setTimeout(window.__st,120)}
-  document.querySelectorAll('.gcs').forEach(e=>{e.scrollLeft=e.scrollWidth})
 }
 $('#who').onchange=e=>{cfg.person=e.target.value;saveCfg();render()};
 
@@ -898,46 +901,97 @@ function gcKid(name){
 function gcSeries(name,kid,kind){
   return (DB['身體數值']||[]).filter(r=>r['姓名']===name&&r['日期']&&numOf(r[kind])!==null).map(r=>{const age=gcAge(kid.birth,String(r['日期']).slice(0,10));return {age,y:numOf(r[kind]),d:String(r['日期']).slice(0,10)}}).filter(p=>p.age>=0&&p.age<18).sort((a,b)=>a.age-b.age||a.d.localeCompare(b.d));
 }
-function gcSVG(kid,kind,pts){
-  const u=kind==='身高'?'cm':'kg';
-  let lo=Math.max(0,Math.min(...pts.map(p=>p.age))-1),hi=Math.min(17,Math.max(...pts.map(p=>p.age))+1);
-  while(hi-lo<3){if(lo>0)lo=Math.max(0,lo-.5);if(hi-lo<3&&hi<17)hi=Math.min(17,hi+.5);if(lo===0&&hi===17)break}
-  const N=60,xs=[...Array(N+1)].map((_,i)=>lo+(hi-lo)*i/N),rows=xs.map(a=>gcRow(kid.sex,kind,a));
+const gf=v=>String(Math.round(v*10)/10);
+const gcAgeTbl=a=>{const m=Math.round(a*12);if(m<24)return m+' 月';const y=Math.floor(m/12),r=m%12;return y+' 歲'+(r?' '+r+' 月':'')};
+const gcAgeShort=a=>{const m=Math.round(a*12);if(m<24)return m+'月';const y=Math.floor(m/12),r=m%12;return y+'歲'+(r?r+'月':'')};
+const gcD2=d=>d.slice(2).replace(/-/g,'/');
+/* 成長曲線圖:橫軸依登記順序等距排列(沒有資料的年齡不佔位置),曲線依每筆的實際年齡畫出 */
+function gcSVG(kid,kind,pts,opt){
+  opt=opt||{};const big=!!opt.big,u=kind==='身高'?'cm':'kg',n=pts.length;
+  const W=opt.W||chartW(),H=opt.H||250,L=42,R=34,T=46,B=44,FS=big?12:11;
+  const PW=W-L-R,step=PW/n,X=i=>L+step*(i+.5);
+  const gap=n>1?(pts[n-1].age-pts[0].age)/(n-1):.5;
+  const nodes=[{x:L,age:Math.max(0,pts[0].age-gap/2)},...pts.map((p,i)=>({x:X(i),age:p.age})),{x:W-R,age:Math.min(17.99,pts[n-1].age+gap/2)}];
+  const xs=[],ages=[];
+  for(let i=0;i<nodes.length-1;i++){const a=nodes[i],b=nodes[i+1],k=8;for(let j=0;j<k;j++){xs.push(a.x+(b.x-a.x)*j/k);ages.push(a.age+(b.age-a.age)*j/k)}}
+  xs.push(nodes[nodes.length-1].x);ages.push(nodes[nodes.length-1].age);
+  const rows=ages.map(a=>gcRow(kid.sex,kind,a));
   let y0=Math.min(...rows.map(r=>r[0]),...pts.map(p=>p.y)),y1=Math.max(...rows.map(r=>r[4]),...pts.map(p=>p.y));
   const pd=(y1-y0)*.06;y0-=pd;y1+=pd;
-  const W0=chartW(),H=230,L=42,R=36,T=34,B=28,FS=12;
-  /* 點太密時把圖拉寬(可左右滑),讓每個百分位數字都有自己的位置 */
-  let gmin=9;for(let i=1;i<pts.length;i++){const gp=pts[i].age-pts[i-1].age;if(gp>.03&&gp<gmin)gmin=gp}
-  const Wn=Math.round(Math.min(1500,Math.max(W0,L+R+(hi-lo)*(24/gmin))));const W=Wn>W0*1.08?Wn:W0;
-  const sx=x=>L+(x-lo)/(hi-lo)*(W-L-R),sy=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
+  const sy=y=>T+(1-(y-y0)/(y1-y0))*(H-T-B);
   let g='';
   for(let i=0;i<5;i++){const v=y0+(y1-y0)*i/4,y=sy(v);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" style="stroke:var(--line)"/><text x="${L-5}" y="${y+4}" text-anchor="end" style="fill:var(--mut)" font-size="${FS}">${nf(v)}</text>`}
-  const st=(hi-lo)>9?2:1;
-  for(let a=Math.ceil(lo);a<=hi;a+=1){if(a%st)continue;g+=`<text x="${sx(a)}" y="${H-8}" text-anchor="middle" style="fill:var(--mut)" font-size="${FS}">${a}歲</text>`}
-  const line=j=>xs.map((a,i)=>(i?'L':'M')+sx(a).toFixed(1)+' '+sy(rows[i][j]).toFixed(1)).join('');
-  const band=(a,b)=>line(a)+xs.map((x,i)=>'L'+sx(xs[N-i]).toFixed(1)+' '+sy(rows[N-i][b]).toFixed(1)).join('')+'Z';
+  const line=j=>xs.map((x,i)=>(i?'L':'M')+x.toFixed(1)+' '+sy(rows[i][j]).toFixed(1)).join('');
+  const band=(a,b)=>line(a)+xs.map((x,i)=>{const q=xs.length-1-i;return 'L'+xs[q].toFixed(1)+' '+sy(rows[q][b]).toFixed(1)}).join('')+'Z';
   g+=`<path d="${band(0,4)}" style="fill:var(--pri);opacity:.07"/><path d="${band(1,3)}" style="fill:var(--pri);opacity:.10"/>`;
   [0,1,3,4].forEach(j=>{g+=`<path d="${line(j)}" fill="none" style="stroke:var(--pri)" stroke-width="1" ${j===0||j===4?'stroke-dasharray="4 3"':''} opacity=".6"/>`});
   g+=`<path d="${line(2)}" fill="none" style="stroke:var(--pri)" stroke-width="1.8"/>`;
-  [0,1,2,3,4].forEach(j=>{g+=`<text x="${W-R+4}" y="${sy(rows[N][j])+4}" style="fill:var(--mut)" font-size="11">${GPN[j]}</text>`});
+  const lr=rows[rows.length-1];
+  [0,1,2,3,4].forEach(j=>{g+=`<text x="${W-R+4}" y="${sy(lr[j])+4}" style="fill:var(--mut)" font-size="10">${GPN[j]}</text>`});
   const col=kind==='身高'?'#ff6b81':'#4cc3ff';
-  g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+sx(p.age).toFixed(1)+' '+sy(p.y).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
-  const rad=pts.length>40?2.2:pts.length>20?3:4,fs=9;
-  /* 百分位數字:全部排在圖最上方同一列,由左到右,互相不重疊 */
-  const LB=pts.map(p=>{const t=gcLabel(gcPct(kid.sex,kind,p.age,p.y));return {t,x:sx(p.age),w:t.replace(/[\u4e00-\u9fff]/g,'xx').length*5.4+6}});
-  LB.forEach(b=>b.cx=b.x);
-  for(let i=1;i<LB.length;i++){const need=(LB[i-1].w+LB[i].w)/2;if(LB[i].cx-LB[i-1].cx<need)LB[i].cx=LB[i-1].cx+need}
-  const maxX=W-R+2;
-  if(LB.length&&LB[LB.length-1].cx>maxX){LB[LB.length-1].cx=maxX;for(let i=LB.length-2;i>=0;i--){const need=(LB[i+1].w+LB[i].w)/2;if(LB[i+1].cx-LB[i].cx<need)LB[i].cx=LB[i+1].cx-need}}
-  const ly=T-10;
+  g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+sy(p.y).toFixed(1)).join('')}" fill="none" stroke="${col}" stroke-width="1.8"/>`;
+  const rad=n>40?2.2:n>20?3:4;
+  /* 橫軸:幾歲幾月 + 日期,兩行;太密時隔幾個才標(完整日期都在下面的表格) */
+  const tw=46,kx=Math.max(1,Math.ceil(tw/step));
+  const showX=new Set();for(let i=n-1;i>=0;i-=kx)showX.add(i);
+  /* 圖上方:身高/體重數字(上)、百分位(下) */
+  const L1=pts.map(p=>gf(p.y)),L2=pts.map(p=>gcLabel(gcPct(kid.sex,kind,p.age,p.y)));
+  const fw=t=>t.replace(/[\u4e00-\u9fff]/g,'xx').length*5.3+5;
+  const lw=pts.map((p,i)=>Math.max(fw(L1[i]),fw(L2[i])));
+  const lk=Math.max(1,Math.ceil(Math.max(...lw)/step));
+  const showL=new Set();for(let i=n-1;i>=0;i-=lk)showL.add(i);
   pts.forEach((p,i)=>{
-    const x=sx(p.age),y=sy(p.y),b=LB[i];
-    g+=`<line x1="${x}" x2="${x}" y1="${ly+3}" y2="${y-rad}" style="stroke:${col}" stroke-opacity=".22" stroke-dasharray="2 3"/>`;
-    g+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="${col}" style="stroke:var(--card)" stroke-width="1"><title>${p.d} · ${gcAgeTxt(p.age)} · ${nf(p.y)} ${u} · ${b.t}</title></circle>`;
-    g+=`<text x="${b.cx.toFixed(1)}" y="${ly}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${col}">${b.t}</text>`;
+    const x=X(i),y=sy(p.y);
+    g+=`<circle cx="${x}" cy="${y}" r="${rad}" fill="${col}" style="stroke:var(--card)" stroke-width="1"><title>${p.d} · ${gcAgeTxt(p.age)} · ${gf(p.y)} ${u} · ${L2[i]}</title></circle>`;
+    if(showL.has(i)){
+      g+=`<line x1="${x}" x2="${x}" y1="${T-8}" y2="${y-rad}" style="stroke:${col}" stroke-opacity=".2" stroke-dasharray="2 3"/>`;
+      g+=`<text x="${x.toFixed(1)}" y="${T-27}" text-anchor="middle" font-size="9" font-weight="700" style="fill:var(--ink)">${L1[i]}</text><text x="${x.toFixed(1)}" y="${T-15}" text-anchor="middle" font-size="9" font-weight="700" fill="${col}">${L2[i]}</text>`;
+    }
+    if(showX.has(i))g+=`<line x1="${x}" x2="${x}" y1="${H-B}" y2="${H-B+3}" style="stroke:var(--mut)"/><text x="${x.toFixed(1)}" y="${H-B+14}" text-anchor="middle" style="fill:var(--ink)" font-size="9">${gcAgeShort(p.age)}</text><text x="${x.toFixed(1)}" y="${H-B+26}" text-anchor="middle" style="fill:var(--mut)" font-size="8.5">${gcD2(p.d)}</text>`;
   });
-  const svg=`<svg viewBox="0 0 ${W} ${H}" width="${W>W0?W:'100%'}" style="display:block;${W>W0?'':'max-width:100%'}">${g}</svg>`;
-  return W>W0?`<div class="gcs" style="overflow-x:auto;-webkit-overflow-scrolling:touch">${svg}</div><div class="note" style="margin:2px 0 0">點很多,圖可以左右滑動</div>`:svg;
+  const hid=showL.size<n?'<div class="note" style="margin:2px 0 0">點太多,只標部分數字;點圖放大,完整的在下面表格。</div>':'';
+  return {svg:`<svg viewBox="0 0 ${W} ${H}" ${big?`width="${W}" height="${H}"`:'width="100%"'} style="display:block;max-width:100%">${g}</svg>`,hid};
+}
+/* 點圖放大:手機直立時整張圖轉成橫向,寬度變成螢幕的長邊 */
+function gcZoom(name,kind){
+  const kid=gcKid(name);if(!kid)return;const pts=gcSeries(name,kid,kind);if(!pts.length)return;
+  const port=innerHeight>innerWidth&&innerWidth<820;
+  const Wb=port?innerHeight-16:Math.min(innerWidth-24,1500),Hb=port?innerWidth-56:Math.min(560,innerHeight-90);
+  const {svg}=gcSVG(kid,kind,pts,{big:true,W:Wb,H:Hb});
+  const frame=`<div style="padding:6px 8px;display:flex;align-items:center;gap:10px"><b>${esc(name)} · ${kind}</b><span class="note" style="margin:0;flex:1">${port?'轉到橫向看,':''}點任何地方關閉</span><button class="btn sec" data-act="gcx">關閉</button></div>${svg}`;
+  const ov=document.createElement('div');ov.id='gcov';
+  ov.style.cssText='position:fixed;inset:0;z-index:200;background:var(--bg);overflow:hidden';
+  ov.innerHTML=port?`<div style="position:absolute;left:100%;top:0;width:${innerHeight}px;height:${innerWidth}px;transform-origin:0 0;transform:rotate(90deg)">${frame}</div>`:`<div>${frame}</div>`;
+  ov.onclick=()=>ov.remove();document.body.appendChild(ov);
+}
+/* 成長年速率:每兩筆身高之間的增加量換算成每年幾公分 */
+function gcVel(kid,prev,cur){
+  const days=(Date.parse(cur.d+'T00:00:00Z')-Date.parse(prev.d+'T00:00:00Z'))/864e5;
+  if(days<=0)return null;
+  const dh=cur.y-prev.y,vel=dh/(days/365.25),mon=Math.round(days/30.4375),midAge=(prev.age+cur.age)/2;
+  let flag='',note='';
+  const puberty=kid.sex==='女'?midAge>=9:midAge>=11;
+  if(midAge<2)note='';
+  else if(days<120)note='間隔短,僅供參考';
+  else if(puberty)note='青春期不判斷';
+  else{
+    const lo=midAge<4?5.5:midAge<6?5:(kid.sex==='男'?4:4.5),hi=midAge<3?10:midAge<4?10:midAge<6?8:6.5;
+    if(vel>hi)flag='偏快';else if(vel<lo)flag='偏慢';else flag='正常';
+  }
+  const txt=`${dh>=0?'+':''}${dh.toFixed(1)} cm / ${mon} 月(${vel.toFixed(1)} cm/年${flag?',':''}${flag}${note?(flag?'':',')+note:''})`;
+  return {txt,bad:flag==='偏快'||flag==='偏慢'};
+}
+function gcTable(name,kid){
+  const recs=(DB['身體數值']||[]).filter(r=>r['姓名']===name&&r['日期']&&(numOf(r['身高'])!==null||numOf(r['體重'])!==null)).map(r=>({d:String(r['日期']).slice(0,10),h:numOf(r['身高']),w:numOf(r['體重'])})).map(r=>({...r,age:gcAge(kid.birth,r.d)})).filter(r=>r.age>=0&&r.age<18).sort((a,b)=>a.d.localeCompare(b.d));
+  if(!recs.length)return '';
+  let prev=null;
+  const body=recs.map(r=>{
+    let vel='—',bad=false;
+    if(r.h!==null){if(prev){const v=gcVel(kid,{d:prev.d,y:prev.h,age:prev.age},{d:r.d,y:r.h,age:r.age});if(v){vel=v.txt;bad=v.bad}}prev=r}
+    const ph=r.h!==null?gcLabel(gcPct(kid.sex,'身高',r.age,r.h)):'—',pw=r.w!==null?gcLabel(gcPct(kid.sex,'體重',r.age,r.w)):'—';
+    return `<tr><td class="nw">${r.d}</td><td class="nw">${gcAgeTbl(r.age)}</td><td>${r.h!==null?gf(r.h):'—'}</td><td>${r.w!==null?gf(r.w):'—'}</td><td class="${bad?'gcr':''}">${vel}</td><td class="nw">${ph} / ${pw}</td></tr>`;
+  }).join('');
+  return `<div class="gctw"><table class="gct"><thead><tr><th>日期</th><th>年齡</th><th class="nw">身高<br>cm</th><th class="nw">體重<br>kg</th><th>成長年速率(身高)</th><th>百分位<br>身高/體重</th></tr></thead><tbody>${body}</tbody></table></div>`;
 }
 function gcT(e){UI.gco=UI.gco||{};UI.gco[e.dataset.n]=e.open?1:0}
 function growthPanels(){
@@ -952,11 +1006,12 @@ function growthPanels(){
       let k=0;while(k<4&&l.y>=r[k+1])k++;
       const zone=pc<3?'比 P3 還低':pc>97?'比 P97 還高':l.y<r[0]?'':`落在 ${GPN[k]} ~ ${GPN[k+1]} 之間`;
       const u=kind==='身高'?'cm':'kg';
+      const c=gcSVG(kid,kind,pts);
       return {sum:`<div class="note" style="margin:6px 0 0"><b style="color:var(--ink)">${kind}最新 ${nf(l.y)} ${u}</b>(${md(l.d)},${gcAgeTxt(l.age)})→ 約 <b style="color:var(--pri)">${pc<3?'低於第 3':pc>97?'高於第 97':'第 '+Math.round(pc)} 百分位</b>${zone?',':''}${zone}</div>`,
-        chart:`<div style="margin:10px 0 2px;font-weight:700">${kind}(${u})</div>${gcSVG(kid,kind,pts)}`};
+        chart:`<div style="margin:10px 0 2px;font-weight:700">${kind}(${u}) <span class="note" style="font-weight:400">點圖放大</span></div><div class="gcw" data-act="gcz" data-n="${esc(name)}" data-k="${kind}" style="cursor:zoom-in">${c.svg}</div>${c.hid}`};
     }).filter(Boolean);
     const open=UI.gco&&UI.gco[name]!==undefined?UI.gco[name]===1:kids.length===1;
-    h+=panel('vitals',`成長曲線:${esc(name)}(${gcAgeTxt(kid.age)})`,'',`${parts.map(x=>x.sum).join('')}<details class="gcd" data-n="${esc(name)}" ontoggle="gcT(this)" ${open?'open':''}><summary>${open?'收合':'展開'}成長曲線圖</summary>${parts.map(x=>x.chart).join('')}<div class="note">百分位的意思:100 個同年齡同性別的孩子裡,有幾個比他矮(輕)。P3 ~ P97 是國健署定義的一般範圍,P50 是中間值。曲線沿著同一條線穩定長大,比單次數字更重要。數字僅供參考,有疑慮請問醫師。資料來源:0-5 歲用 WHO 兒童生長標準的每月數值(國民健康署兒童生長曲線 0-5 歲就是這一套),5-7 歲、7 歲以後用國民健康署原始數據(7 歲後為台灣資料),只到 17 歲。${kid.age>=6.5?'<br>7 歲以後的曲線是國健署舊版兒童生長曲線的原始數據,國健署新版對 7-18 歲另外提供 BMI 建議值表,所以這個年齡的百分位當作「在同齡孩子中排第幾」的參考就好。':''}</div></details>`);
+    h+=panel('vitals',`成長曲線:${esc(name)}(${gcAgeTxt(kid.age)})`,'',`${parts.map(x=>x.sum).join('')}<details class="gcd" data-n="${esc(name)}" ontoggle="gcT(this)" ${open?'open':''}><summary>${open?'收合':'展開'}成長曲線圖和紀錄表</summary>${parts.map(x=>x.chart).join('')}<div style="margin:12px 0 4px;font-weight:700">生長紀錄</div>${gcTable(name,kid)}<div class="note" style="margin-top:10px;line-height:1.7"><b>來源</b>:0-5 歲 WHO 兒童生長標準;5 歲起國民健康署兒童生長曲線原始數據${kid.age>=6.5?'(7 歲後為舊版,僅供排名參考)':''}。百分位:100 個同齡同性別的孩子裡,有幾個比他矮(輕),P3 ~ P97 為一般範圍。<br><b>標準成長年速率</b>(cm/年,低於下限偏慢、高於上限偏快):2-4 歲 5.5 ~ 10;4-6 歲 5 ~ 8;6 歲到青春期 男 4 ~ 6.5、女 4.5 ~ 6.5。2 歲以下、青春期、間隔不到 4 個月不判斷。參考美國家庭醫師學會期刊 2015 與美國小兒內分泌醫學會,國健署沒有公布年速率標準。僅供參考,有疑慮請問醫師。</div></details>`);
   });
   return h;
 }
@@ -1599,6 +1654,7 @@ document.addEventListener('click',async e=>{
   else if(a==='hmore'){UI.hn=(UI.hn||60)+60;render()}
   else if(a==='pl'){UI.plan.who=el.dataset.w;render()}
   else if(a==='pd'){UI.plan.days=+el.dataset.v;render()}
+  else if(a==='gcz'){gcZoom(el.dataset.n,el.dataset.k)}
   else if(a==='cyo'){const f=UI.f.checkup=UI.f.checkup||{};f.ddo=!f.ddo;drawCompare()}
   else if(a==='cyall'){const f=UI.f.checkup;const ps=cfg.person?[cfg.person]:persons();f.yrs=[...new Set((DB['健檢紀錄']||[]).filter(r=>ps.includes(r['姓名'])&&r['健檢日期']).map(r=>String(r['健檢日期']).slice(0,10)))];drawCompare()}
   else if(a==='cyy'){const f=UI.f.checkup,y=el.dataset.v;const ps=cfg.person?[cfg.person]:persons();const ds=[...new Set((DB['健檢紀錄']||[]).filter(r=>ps.includes(r['姓名'])&&String(r['健檢日期']).slice(0,4)===y).map(r=>String(r['健檢日期']).slice(0,10)))];const all=ds.every(d=>f.yrs.includes(d));f.yrs=all?f.yrs.filter(d=>!ds.includes(d)):[...new Set([...f.yrs,...ds])];drawCompare()}
