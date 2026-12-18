@@ -89,6 +89,7 @@ input[readonly]{background:#101012;color:var(--mut)}
 .kv i{font-style:normal;color:var(--mut);margin-right:5px}
 .kv.bad{color:var(--warn);font-weight:600}
 .note{color:var(--mut);margin-top:4px;white-space:pre-wrap}
+.gcn{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:11px;line-height:1.6;color:var(--mut);margin-top:10px;padding-top:8px;border-top:1px solid var(--bd,rgba(128,128,128,.25))}.gcn i{font-style:normal;font-weight:700;white-space:nowrap}
 .acts{display:flex;gap:6px;margin-top:10px}
 .empty{text-align:center;color:var(--mut);padding:44px 10px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -221,7 +222,8 @@ html[data-theme=light] nav button.on{opacity:1}
   .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px;align-items:start}
   .split.solo{display:block}
   .split.solo #list{max-width:980px;margin:0 auto}
-  .split #chartbox{position:sticky;top:calc(var(--tb3,150px) + 4px);max-height:calc(100vh - var(--tb3,150px) - 20px);overflow:auto}
+  .split #chartbox{position:sticky;top:calc(var(--tb3,150px) + 4px)}
+  .split #chartbox.nostick{position:static}
   .split #chartbox .card:last-child{margin-bottom:0}
   .bar input[type=search]{max-width:420px}
 }
@@ -330,6 +332,7 @@ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M
 moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
 meds:'<rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M9 9l6 6"/>',
 symptoms:'<path d="M14 3.5H7A2.5 2.5 0 0 0 4.5 6v12A2.5 2.5 0 0 0 7 20.5h10a2.5 2.5 0 0 0 2.5-2.5v-7"/><path d="M8 8.5h4M8 12h3M8 15.5h6"/><path d="M20.2 3.8a1.7 1.7 0 0 0-2.4 0L12.5 9.1 12 12l2.9-.5 5.3-5.3a1.7 1.7 0 0 0 0-2.4z"/>',
+vaccine:'<path d="M17.6 2.4l4 4-1.4 1.4-1-1-2.2 2.2 1.4 1.4-1.4 1.4-1.4-1.4-6.6 6.6-3.2.8-1.8 1.8-1.4-1.4 1.8-1.8.8-3.2 6.6-6.6-1.4-1.4L12.6 5.6l1.4 1.4 2.2-2.2-1-1z"/>',
 whole:'<circle cx="12" cy="4.3" r="2.3"/><path d="M6.2 10.6c0-1.5 1.1-2.6 2.6-2.6h6.4c1.5 0 2.6 1.1 2.6 2.6v3.6h-2.2V21h-3.2v-5.2h-1.6V21H8.4v-6.8H6.2z"/>',
 visits:'<path d="M6 3.5v5.5a4 4 0 0 0 8 0V3.5"/><path d="M5 3.5h2.4M12.6 3.5H15"/><path d="M10 13v1.8a4.2 4.2 0 0 0 8.4 0V14"/><circle cx="18.4" cy="12" r="2"/>',
 checkup:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 14l2 2 4-4"/>',
@@ -353,10 +356,10 @@ female:'<circle cx="12" cy="9" r="5"/><path d="M12 14v8M9 18h6"/>',
 virus:'<circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>'
 };
 const ICOL={vessel:'#ff8a5c',shield:'#7bd88f',gender:'#f78fb3',warn:'#ff6b6b',plan:'#e6c15a',leaf:'#d4b483',home:'#f4f1e8',vitals:'#ff6b81',diet:'#9be564',meds:'#4cc3ff',symptoms:'#ffb347',visits:'#5eead4',checkup:'#b78cff',settings:'#9aa3ad',
-brain:'#b78cff',eye:'#4cc3ff',ent:'#ffb347',lungs:'#5eead4',heart:'#ff6b81',stomach:'#ffd166',liver:'#d9955f',kidney:'#5b9dff',bone:'#d6c7a1',limb:'#9be564',skin:'#ff9e7a',body:'#e8e2d6',whole:'#e8e2d6',other:'#9aa0a6',drop:'#ff4d6d',flask:'#f4a259',female:'#ff8fb8',virus:'#c084fc'};
+vaccine:'#7bd88f',brain:'#b78cff',eye:'#4cc3ff',ent:'#ffb347',lungs:'#5eead4',heart:'#ff6b81',stomach:'#ffd166',liver:'#d9955f',kidney:'#5b9dff',bone:'#d6c7a1',limb:'#9be564',skin:'#ff9e7a',body:'#e8e2d6',whole:'#e8e2d6',other:'#9aa0a6',drop:'#ff4d6d',flask:'#f4a259',female:'#ff8fb8',virus:'#c084fc'};
 const ic=(k,c,sz)=>`<svg class="ic" viewBox="0 0 24 24" style="color:${c||ICOL[k]||'currentColor'}${sz?`;width:${sz}px;height:${sz}px`:''}">${ICON[k]||''}</svg>`;
 $('#logo').innerHTML=ic('leaf','var(--pri)',24)+'<span class="t1">養序</span><span class="t2"><i class="sp">| </i><span id="slogan"></span></span>';
-(()=>{const nv=document.querySelector('nav'),st=()=>{const t=parseFloat(getComputedStyle(nv).top)||0,d=document.documentElement.style,a=t+nv.offsetHeight,w=document.querySelector('.tbw'),pf=document.querySelector('#pf'),b=a+(w?w.offsetHeight+6:0),c=b+(pf?pf.offsetHeight+6:0);const sb=document.querySelector('.tb-s');d.setProperty('--pfx',(sb&&pf&&innerWidth>=760?Math.round(sb.getBoundingClientRect().left-pf.getBoundingClientRect().left-6):0)+'px');d.setProperty('--tbt',a+'px');d.setProperty('--tb2',b+'px');d.setProperty('--tb3',c+'px')};st();if(window.ResizeObserver){const ro=new ResizeObserver(()=>setTimeout(st,0));ro.observe(nv);ro.observe(document.querySelector('header'))}window.addEventListener('resize',()=>setTimeout(st,50));window.addEventListener('load',st);window.__st=st})();
+(()=>{const nv=document.querySelector('nav'),st=()=>{const t=parseFloat(getComputedStyle(nv).top)||0,d=document.documentElement.style,a=t+nv.offsetHeight,w=document.querySelector('.tbw'),pf=document.querySelector('#pf'),b=a+(w?w.offsetHeight+6:0),c=b+(pf?pf.offsetHeight+6:0);const sb=document.querySelector('.tb-s');d.setProperty('--pfx',(sb&&pf&&innerWidth>=760?Math.round(sb.getBoundingClientRect().left-pf.getBoundingClientRect().left-6):0)+'px');d.setProperty('--tbt',a+'px');d.setProperty('--tb2',b+'px');d.setProperty('--tb3',c+'px');const cb=document.querySelector('#chartbox');if(cb&&innerWidth>=760){cb.classList.remove('nostick');if(cb.offsetHeight>innerHeight-c-16)cb.classList.add('nostick')}};st();if(window.ResizeObserver){const ro=new ResizeObserver(()=>setTimeout(st,0));ro.observe(nv);ro.observe(document.querySelector('header'))}window.addEventListener('resize',()=>setTimeout(st,50));window.addEventListener('load',st);window.__st=st})();
 (()=>{const h=document.querySelector('header'),set=()=>document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');set();if(window.ResizeObserver)new ResizeObserver(set).observe(h);window.addEventListener('resize',set)})();
 
 /* ============ 症狀選單(可自行增減:部位 → 細項 → 症狀;順序是從頭到腳,最後是全身、其他) ============ */
@@ -385,6 +388,8 @@ function toothPanel(c,mode,ro){
   const xs=[];let acc=0;ws.forEach(w=>{xs.push(acc+w/2);acc+=w+2});
   const k=88/(xs[xs.length-1]*xs[xs.length-1]);
   let g=`<text x="180" y="16" text-anchor="middle" fill="#d4b483" font-weight="700" font-size="13">上面</text><text x="180" y="330" text-anchor="middle" fill="#d4b483" font-weight="700" font-size="13">下面</text><text x="12" y="172" fill="#8d8a84" font-size="12">受檢者的右</text><text x="348" y="172" text-anchor="end" fill="#8d8a84" font-size="12">受檢者的左</text><text x="180" y="176" text-anchor="middle" fill="#6a6862" font-size="11">(面對受檢者看)</text>`;
+  const arch=(up)=>{let d='';for(let t=-1;t<=1.001;t+=.1){const X=t*xs[xs.length-1]+ (t<0?-8:8)*Math.abs(t),Y=up?(48+k*Math.pow(t*xs[xs.length-1],2)):(292-k*Math.pow(t*xs[xs.length-1],2));d+=(d?'L':'M')+(180+X).toFixed(1)+' '+Y.toFixed(1)}return `<path d="${d}" fill="none" stroke="#d4b483" stroke-opacity=".22" stroke-width="${Math.round(xs[xs.length-1]*.32)}" stroke-linecap="round"/>`};
+  g=`<line x1="180" y1="24" x2="180" y2="318" stroke="#d4b483" stroke-opacity=".35" stroke-dasharray="3 5"/><line x1="40" y1="170" x2="320" y2="170" stroke="#d4b483" stroke-opacity=".2" stroke-dasharray="3 5"/>`+arch(true)+arch(false)+g;
   ['上面','下面'].forEach(pos=>{
     const up=pos==='上面';
     [-1,1].forEach(side=>{
@@ -394,7 +399,7 @@ function toothPanel(c,mode,ro){
         const sd=side<0?'右':'左';
         const on=c[0]===pos&&c[1]===mode&&c[2]===nm&&c[3]===sd;
         const col=TC[i];
-        g+=`<g data-tt="1" data-pos="${pos}" data-st="${mode}" data-name="${nm}" data-side="${sd}" style="cursor:pointer"><rect x="${(-ws[i]/2).toFixed(1)}" y="${(-hs[i]/2).toFixed(1)}" width="${ws[i]}" height="${hs[i]}" rx="5" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${th.toFixed(1)})" fill="${col}" fill-opacity="${on?1:.2}" stroke="${on?'#fff':col}" stroke-width="${on?3:2}"><title>${pos}${sd===''?'':'孩子的'+sd}${nm}</title></rect><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" fill="${on?'#14110c':'#f1ede6'}" font-size="11" font-weight="700" pointer-events="none">${i+1}</text></g>`;
+        g+=`<g data-tt="1" data-pos="${pos}" data-st="${mode}" data-name="${nm}" data-side="${sd}" style="cursor:pointer"><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${th.toFixed(1)})"><rect x="${(-ws[i]/2).toFixed(1)}" y="${(-hs[i]/2).toFixed(1)}" width="${ws[i]}" height="${hs[i]}" rx="${Math.min(ws[i],hs[i])*.42}" fill="${col}" fill-opacity="${on?1:.16}" stroke="${on?'#fff':col}" stroke-opacity="${on?1:.85}" stroke-width="${on?2.6:1.4}"><title>${pos}${sd}${nm}</title></rect><rect x="${(-ws[i]/2+2.5).toFixed(1)}" y="${(-hs[i]/2+2.5).toFixed(1)}" width="${(ws[i]*.32).toFixed(1)}" height="${(hs[i]*.4).toFixed(1)}" rx="2" fill="#fff" fill-opacity="${on?.35:.18}" pointer-events="none"/></g><text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="middle" fill="${on?'#14110c':'currentColor'}" font-size="10.5" font-weight="700" pointer-events="none">${i+1}</text></g>`;
       });
     });
   });
@@ -403,7 +408,7 @@ function toothPanel(c,mode,ro){
     const a=AGE_BABY[nm];return `<tr><td>${i+1} ${nm}</td><td>長出 ${a[0][0]}<br>脫落 ${a[0][1]}</td><td>長出 ${a[1][0]}<br>脫落 ${a[1][1]}</td></tr>`;
   }).join('');
   if(ro)return `<div style="max-width:330px;margin:8px 0 2px"><svg viewBox="0 0 360 336" width="100%" role="img">${g.replace(/ data-tt="1"[^>]*style="cursor:pointer"/g,'')}</svg></div>`;
-  return `<div class="card" style="margin:6px 0 10px"><div class="ch"><b>牙齒圖</b><span class="chips"><button type="button" class="chip sm ${perm?'on':''}" data-tm="恆牙">恆牙(第二次)</button><button type="button" class="chip sm ${perm?'':'on'}" data-tm="乳牙">乳牙(第一次)</button></span></div><div class="note" style="margin:0 0 6px">點圖上的牙齒就會自動選好;數字是從中間往兩邊數第幾顆</div><svg viewBox="0 0 360 336" width="100%" role="img">${g}</svg><div class="tbl" style="margin-top:8px"><table><tr><th>牙齒</th><th>上排${perm?'長出':''}</th><th>下排${perm?'長出':''}</th></tr>${rows}</table></div><div class="note">年齡只是大概,每個人的進度不太一樣。乳牙(第一次長出)脫落後,恆牙(第二次)才會長出來。</div></div>`;
+  return `<div class="card" style="margin:6px 0 10px"><div class="ch"><b>牙齒圖</b><span class="chips"><button type="button" class="chip sm ${perm?'on':''}" data-tm="恆牙">恆牙(第二次)</button><button type="button" class="chip sm ${perm?'':'on'}" data-tm="乳牙">乳牙(第一次)</button></span></div><div class="note" style="margin:0 0 6px">點圖上的牙齒就會自動選好;數字是從中間往兩邊數第幾顆</div><svg viewBox="0 0 360 336" width="100%" role="img" style="max-width:380px;display:block;margin:0 auto">${g}</svg><div class="tbl" style="margin-top:8px"><table><tr><th>牙齒</th><th>上排${perm?'長出':''}</th><th>下排${perm?'長出':''}</th></tr>${rows}</table></div><div class="note">年齡只是大概,每個人的進度不太一樣。乳牙(第一次長出)脫落後,恆牙(第二次)才會長出來。</div></div>`;
 }
 const EYE=['眨眼','飄眼','眼睛癢','紅腫','流淚','眼屎多','視力模糊','怕光'];
 const LIMB=['扭傷','麻','痠痛','腫脹','瘀青','無力','抽筋'];
@@ -482,6 +487,15 @@ function applyOptions(){
   if(!Object.keys(o.P).length)o=buildOptions(defaultRows());
   /* 新增的預設症狀:試算表「選項」分頁沒有時自動補上(不用手動改表) */
   [['耳鼻喉','喉嚨','咳嗽']].forEach(([d,x,n])=>{const sb=o.P[d]&&o.P[d].sub[x];if(sb&&!sb.includes(n)){sb.splice(Math.min(1,sb.length),0,n);if(!o.SP[d+'|'+x+'|'+n])o.SP[d+'|'+x+'|'+n]={t:'simple',o:SEV};if(!o.BY[n])o.BY[n]=SEV}});
+  /* 疫苗:試算表「選項」分頁沒有時自動補上 */
+  if(!o.P['疫苗']){
+    const DOSE=['第1劑','第2劑','第3劑','第4劑','追加'];
+    const V={'幼兒常規':['B型肝炎','五合一','肺炎鏈球菌','水痘','MMR(麻疹腮腺炎德國麻疹)','A型肝炎','日本腦炎','卡介苗','輪狀病毒'],'季節與追加':['流感','新冠','破傷風白喉百日咳(Tdap)','五合一追加','MMR追加'],'其他':['HPV','帶狀皰疹','狂犬病','RSV','其他疫苗']};
+    const P2={};for(const d in o.P){if(d==='其他')P2['疫苗']={i:'vaccine',sub:V};P2[d]=o.P[d]}
+    if(!P2['疫苗'])P2['疫苗']={i:'vaccine',sub:V};
+    for(const x in V)V[x].forEach(n=>{o.SP['疫苗|'+x+'|'+n]={t:'simple',o:DOSE};if(!o.BY[n])o.BY[n]=DOSE});
+    o.P=P2;
+  }
   PARTS=o.P;SPECS=o.SP;BYNAME=o.BY;
 }
 const specOf=(p1,p2,n)=>SPECS[p1+'|'+p2+'|'+n]||{t:'simple',o:BYNAME[n]||SEV};
@@ -648,14 +662,14 @@ async function pull(silent,light){
   try{
     if(!light){const i=await api('POST',{action:'init',headers:HEADERS()});if(!i.ok)throw new Error(i.error)}
     const r=await api('GET',{action:'all'});if(!r.ok)throw new Error(r.error);
-    const oldS=light?JSON.stringify(DB):'';DB=r.data;Object.values(SEC).forEach(s=>{DB[s.sheet]=DB[s.sheet]||[]});
+    const raw=JSON.stringify(r.data);if(light&&raw===window.__lastRaw)return true;const changed=raw!==window.__lastRaw;window.__lastRaw=raw;DB=r.data;Object.values(SEC).forEach(s=>{DB[s.sheet]=DB[s.sheet]||[]});
     if(!(DB['選項']||[]).length){try{const rows=defaultRows();const z=await api('POST',{action:'initOptions',rows:rows.map(x=>[x['大項'],x['細項'],x['症狀'],x['選項']])});if(z&&z.ok)DB['選項']=rows}catch(e){}}
     SV('hr_db',DB);applyOptions();
     if(!light)ckMetaSync();
     if(!silent)toast('已從 Sheet 載入');
     const ae=document.activeElement;
     if(!light)render();
-    else if(oldS!==JSON.stringify(DB)&&$('#modal').hidden&&!$('#gcov')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){const y=window.scrollY;render();window.scrollTo(0,y)}   /* 背景同步:資料沒變就不重畫;有變也停在原本的位置 */
+    else if(changed&&$('#modal').hidden&&!$('#gcov')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))){const y=window.scrollY;render();window.scrollTo(0,y)}   /* 背景同步:資料沒變就不重畫;有變也停在原本的位置 */
     return true;
   }catch(e){lastErr=e.message;badge();if(!silent)toast('讀取失敗:'+e.message);return false}
 }
@@ -965,18 +979,26 @@ function gcZoom(name,kind){
   ov.onclick=()=>ov.remove();document.body.appendChild(ov);
 }
 /* 成長年速率:每兩筆身高之間的增加量換算成每年幾公分 */
-function gcVel(kid,prev,cur){
-  const days=(Date.parse(cur.d+'T00:00:00Z')-Date.parse(prev.d+'T00:00:00Z'))/864e5;
-  if(days<=0)return null;
-  const dh=cur.y-prev.y,vel=dh/(days/365.25),mon=Math.round(days/30.4375),midAge=(prev.age+cur.age)/2;
+function gcVel(kid,hist,cur){
+  /* 年速率:跟「大約一年前」的紀錄比,不是只跟上一筆比;間隔太短只當參考 */
+  const D=x=>(Date.parse(cur.d+'T00:00:00Z')-Date.parse(x.d+'T00:00:00Z'))/864e5;
+  if(!hist.length)return null;
+  const last=hist[hist.length-1];
+  let ref=last;
+  if(cur.age>=2){
+    const ok=hist.map(h=>({h,g:D(h)})).filter(x=>x.g>=270&&x.g<=600).sort((p,q)=>Math.abs(p.g-365)-Math.abs(q.g-365));
+    if(ok.length)ref=ok[0].h;
+  }
+  const days=D(ref);if(days<=0)return null;
+  const dh=cur.y-ref.y,vel=dh/(days/365.25),mon=Math.round(days/30.4375),midAge=(ref.age+cur.age)/2;
   let flag='',note='';
   const puberty=kid.sex==='女'?midAge>=9:midAge>=11;
-  if(midAge<2)note='';   /* 2 歲以下長得快又不穩,只顯示每月幾公分 */
-  else if(days<120)note='間隔短,僅供參考';
-  else if(days>800)note='間隔太久,不判斷';
+  if(midAge<2)note='';
+  else if(days>600)note='間隔太久,不判斷';
+  else if(days<270)note='間隔不到 9 個月,僅供參考';
   else if(puberty)note='青春期不判斷';
   else{
-    const lo=midAge<4?5.5:midAge<6?5:4,hi=midAge<3?10:midAge<4?10:midAge<6?8:6.5;
+    const lo=midAge<4?5.5:midAge<6?5:4,hi=midAge<4?10:midAge<6?8:6.5;
     if(vel>hi)flag='偏快';else if(vel<lo)flag='偏慢';else flag='正常';
   }
   const rate=midAge<2?`${(dh/(days/30.4375)).toFixed(1)} cm/月`:`${vel.toFixed(1)} cm/年`;
@@ -986,10 +1008,10 @@ function gcVel(kid,prev,cur){
 function gcTable(name,kid){
   const recs=(DB['身體數值']||[]).filter(r=>r['姓名']===name&&r['日期']&&(numOf(r['身高'])!==null||numOf(r['體重'])!==null)).map(r=>({d:String(r['日期']).slice(0,10),h:numOf(r['身高']),w:numOf(r['體重'])})).map(r=>({...r,age:gcAge(kid.birth,r.d)})).filter(r=>r.age>=0&&r.age<18).sort((a,b)=>a.d.localeCompare(b.d));
   if(!recs.length)return '';
-  let prev=null;
+  let hist=[];
   const body=recs.map(r=>{
     let vel='—',bad=false;
-    if(r.h!==null){if(prev){const v=gcVel(kid,{d:prev.d,y:prev.h,age:prev.age},{d:r.d,y:r.h,age:r.age});if(v){vel=v.txt;bad=v.bad}}prev=r}
+    if(r.h!==null){const v=gcVel(kid,hist,{d:r.d,y:r.h,age:r.age});if(v){vel=v.txt;bad=v.bad}hist.push({d:r.d,y:r.h,age:r.age})}
     const ph=r.h!==null?gcLabel(gcPct(kid.sex,'身高',r.age,r.h)):'—',pw=r.w!==null?gcLabel(gcPct(kid.sex,'體重',r.age,r.w)):'—';
     return `<tr><td class="nw">${r.d}</td><td class="nw">${gcAgeTbl(r.age)}</td><td>${r.h!==null?gf(r.h):'—'}</td><td>${r.w!==null?gf(r.w):'—'}</td><td class="${bad?'gcr':''}">${vel}</td><td class="nw">${ph} / ${pw}</td></tr>`;
   }).join('');
@@ -1013,7 +1035,7 @@ function growthPanels(){
         chart:`<div style="margin:10px 0 2px;font-weight:700">${kind}(${u}) <span class="note" style="font-weight:400">點圖放大</span></div><div class="gcw" data-act="gcz" data-n="${esc(name)}" data-k="${kind}" style="cursor:zoom-in">${c.svg}</div>${c.hid}`};
     }).filter(Boolean);
     const open=UI.gco&&UI.gco[name]!==undefined?UI.gco[name]===1:kids.length===1;
-    h+=panel('vitals',`成長曲線:${esc(name)}(${gcAgeTxt(kid.age)})`,'',`${parts.map(x=>x.sum).join('')}<details class="gcd" data-n="${esc(name)}" ontoggle="gcT(this)" ${open?'open':''}><summary>${open?'收合':'展開'}成長曲線圖和紀錄表</summary>${parts.map(x=>x.chart).join('')}<div style="margin:12px 0 4px;font-weight:700">生長紀錄</div>${gcTable(name,kid)}<div class="note" style="margin-top:10px;line-height:1.8">曲線標準來源 : WHO 兒童生長標準${kid.age>=5?'(5 歲起為國民健康署原始數據'+(kid.age>=6.5?',7 歲後為舊版,僅供排名參考':'')+')':''}<br>標準成長年速率 : 美國小兒內分泌醫學會<br>2-4 歲_5.5 ~ 10cm/年<br>4-6 歲_5 ~ 8cm/年<br>6 歲到青春期_4 ~ 6.5cm/年<br>2 歲以下只看每月幾公分;青春期、間隔不到 4 個月或超過 2 年不判斷。僅供參考。</div></details>`);
+    h+=panel('vitals',`成長曲線:${esc(name)}(${gcAgeTxt(kid.age)})`,'',`${parts.map(x=>x.sum).join('')}<details class="gcd" data-n="${esc(name)}" ontoggle="gcT(this)" ${open?'open':''}><summary>${open?'收合':'展開'}成長曲線圖和紀錄表</summary>${parts.map(x=>x.chart).join('')}<div style="margin:12px 0 4px;font-weight:700">生長紀錄</div>${gcTable(name,kid)}<div class="gcn"><i>曲線來源</i><span>WHO 兒童生長標準${kid.age>=5?'(5 歲起為國民健康署原始數據'+(kid.age>=6.5?',7 歲後為舊版,僅供排名參考':'')+')':''}</span><i>年速率標準</i><span>美國小兒內分泌醫學會<br>2-4 歲:5.5 ~ 10 cm/年<br>4-6 歲:5 ~ 8 cm/年<br>6 歲到青春期:4 ~ 6.5 cm/年</span><i>年速率算法</i><span>和約 1 年前的紀錄比;不到 9 個月只當參考,不判斷快慢</span><i>不判斷</i><span>2 歲以下(只看每月幾公分)、青春期、間隔超過 20 個月</span><i></i><span>僅供參考</span></div></details>`);
   });
   return h;
 }
@@ -1233,6 +1255,16 @@ function openForm(key,row,mode='new'){
       if(f.t==='chips'){o['症狀']=Object.entries(sel).map(([k,v])=>v?`${k}(${v})`:k).join('、');continue}
       const v=F.elements[f.k].value;
       o[f.k]=(!f.t||f.t==='num')&&f.t!=='text'&&v!==''?Number(v):v;
+    }
+    if(key==='visits'&&!o['症狀部位大項']){
+      const txt=[o['診斷與醫囑'],o['醫院名稱'],o['藥品名稱']].join(' ');
+      if(/疫苗|預防針|預防接種|打針|BCG|卡介苗|HPV|五合一|肺炎鏈球菌|輪狀|水痘|MMR|流感|新冠|狂犬/.test(txt)&&PARTS['疫苗']){
+        o['症狀部位大項']='疫苗';
+        const sub=PARTS['疫苗'].sub;let hit='';
+        for(const x in sub){const n=sub[x].find(v=>txt.includes(v.replace(/\(.*\)/,'')));if(n){hit=x;break}}
+        if(!hit&&/流感|新冠/.test(txt))hit='季節與追加';
+        o['症狀部位細項']=hit||'其他';
+      }
     }
     if(mode==='edit')o={...b,...o};
     if(s.unique&&mode!=='edit'){
